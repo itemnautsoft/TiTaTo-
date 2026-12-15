@@ -127,7 +127,7 @@ body.tut #c{filter:none!important}
 <div id="cfb">✓</div>
 <div id="mnu"><div id="mnb"><h3>Menu</h3><button id="mnR">New game</button><button id="mnT">Tutorial</button><button id="mnM">Music: track</button><button id="mnK">Compose</button><button id="mnD">Dark mode: off</button><button id="mnC">Colors</button><button id="mnP">Camera roll</button><button id="mnF">Move confirm: off</button><button id="mnX">Close</button></div></div>
 <div id="cmf"></div><div id="cmr"><div id="cmh"><b>Camera roll</b><button id="cmS">📸 Snap now</button><button id="cmA"></button><button id="cmV"></button><button id="cmZ"></button></div><button id="cmX">✕</button><div id="cmg"></div><div id="cmv"><div id="cmvm"></div><div id="cmvb"><button id="cmvP">‹</button><button id="cmvK">☆ Keep</button><button id="cmvH">Share</button><button id="cmvD">Save</button><button id="cmvR">Delete</button><button id="cmvN">›</button><button id="cmvX">✕</button></div></div></div><div id="cs"><div id="cst"></div><div id="csp"><div class="row"><button id="csO" class="on">O</button><button id="csX">X</button></div><div class="row"><button id="csP" class="on">Primary</button><button id="csS">Secondary</button></div><label>Hue</label><input type="range" id="csH" min="0" max="360"><label>Saturation</label><input type="range" id="csA" min="0" max="100"><label>Brightness</label><input type="range" id="csL" min="10" max="100"><button id="csd">Done</button></div></div>
-<div id="ver">ver.0.39</div>
+<div id="ver">ver.0.40</div>
 <header><div id="st"></div><div id="sw"></div><button id="rs" aria-label="Restart">↻</button><button id="mu" aria-label="Music" aria-pressed="true">♪</button></header>
 <canvas id="c"></canvas>
 <canvas id="pan" width="440" height="340"></canvas>
@@ -1444,7 +1444,7 @@ function drawQR(c,u){const q=new QRC(-1,1);q.addData(u);q.make();const n=q.getMo
 function showQR(){drawQR(document.getElementById('qrc'),location.href.split('#')[0].split('?')[0]);document.getElementById('qro').classList.add('on')}
 document.getElementById('qro').addEventListener('click',()=>document.getElementById('qro').classList.remove('on'));
 /* ---------- online play (2 phones, PeerJS) ---------- */
-const BUILD='0.39',net={on:false,me:0,conn:null,peer:null,q:[],start:false,inn:false};
+const BUILD='0.40',net={on:false,me:0,conn:null,peer:null,q:[],start:false,inn:false};
 const $n=i=>document.getElementById(i),nSt=t=>{$n('nts').textContent=t||''};
 const snap=()=>g.join('')+'|'+mvd+'|'+turn+'|'+pieces.length+'|'+lockT+'|'+CH+'|'+FL+'|'+pieces.filter(p=>p.sh).length;
 const _pl=place,_df=doFlick,_dr=doRot,_rs=reset,_tc=toggleCpu,_pp=pickPiece;
@@ -1519,7 +1519,7 @@ $n('cfb').addEventListener('click',e=>{e.stopPropagation();cfConfirm()});
 ['touchstart','mousedown'].forEach(ev=>addEventListener(ev,e=>{if(!cfPend)return;if(e.target.closest&&e.target.closest('#cfb'))return;e.stopImmediatePropagation();if(ev==='touchstart')cfSkip=true;cfBlock=performance.now()+700;cfUndo()},true));
 ['mousedown','mouseup','click'].forEach(ev=>addEventListener(ev,e=>{if(performance.now()<cfBlock&&!(e.target.closest&&e.target.closest('#cfb'))){e.stopImmediatePropagation();e.preventDefault()}},true));
 /* ---------- menu ---------- */
-function mnSync(){$n('mnD').textContent='Dark mode: '+(DARK?'on':'off');$n('mnF').textContent='Move confirm: '+(cfOn?'on':'off');$n('mnM').textContent='Music: '+(musMode==='diegetic'?'diegetic':'track')}
+function mnSync(){$n('mnD').textContent='Dark mode: '+(DARK?'on':'off');$n('mnF').textContent='Move confirm: '+(cfOn?'on':'off');$n('mnM').textContent='Music: '+(musMode==='diegetic'?'jungle':'track')}
 function openMenu(){mnSync();$n('mnu').classList.add('on')}
 const closeMn=()=>$n('mnu').classList.remove('on');
 $n('mnX').onclick=closeMn;$n('mnu').addEventListener('click',e=>{if(e.target===$n('mnu'))closeMn()});
@@ -1617,7 +1617,27 @@ function spark(pos,col,size,d,delay,base){const sp=new THREE.Sprite(new THREE.Sp
  fx.push({t0:performance.now()+(base||0)+Math.random()*delay,d,upd(k){sp.scale.setScalar(size*Math.sin(k*PI));sp.material.rotation=r0+k*3},kill(){scene.remove(sp)}})}
 const fe=[sm.children[0],sm.children[1]],fsm=sm.children[2],mouth=new THREE.Mesh(new THREE.CircleGeometry(.14,14),mWh);
 mouth.position.set(0,-.12,0);mouth.visible=false;mouth.renderOrder=2;sm.add(mouth);
-function face(s,w,m2){fe.forEach(e=>e.scale.set(w,1.6*(1+1.3*s),1));mouth.visible=s>.15;mouth.scale.set(1,.3+2.6*s,1);fsm.visible=s<.5;fsm.scale.set(m2,m2,1)}
+/* building face (ver.0.40): smaller features, the pieces' eyes, a mouth with shapes (smile, closed, open, wide, oo, blow with puffed cheeks) */
+fe.forEach(e=>e.visible=false);fsm.visible=false;nose.scale.setScalar(.6);nose.position.set(0,.04,.05);mouth.position.y=-.34;
+const bfE=new THREE.Mesh(new THREE.PlaneGeometry(.92,.46),new THREE.MeshBasicMaterial({transparent:true,depthWrite:false}));bfE.position.set(0,.4,.02);bfE.renderOrder=3;bfE.visible=false;sm.add(bfE);
+const bfM=new THREE.Mesh(new THREE.PlaneGeometry(1.2,.6),new THREE.MeshBasicMaterial({transparent:true,depthWrite:false}));bfM.position.set(0,-.34,.02);bfM.renderOrder=3;bfM.visible=false;sm.add(bfM);
+const mthC={};
+function mouthTex(kind,lv){const key=kind+lv;if(mthC[key])return mthC[key];const c=document.createElement('canvas');c.width=320;c.height=160;const x=c.getContext('2d'),cx=160,cy=70,dk='#2a0a0e',tg='#ff7b9c';
+ x.lineCap=x.lineJoin='round';x.strokeStyle='#fff';x.lineWidth=12;
+ if(kind==='smile'){x.beginPath();x.moveTo(cx-66,cy-10);x.quadraticCurveTo(cx,cy+44,cx+66,cy-10);x.stroke()}
+ else if(kind==='closed'){x.beginPath();x.moveTo(cx-46,cy+6);x.quadraticCurveTo(cx,cy+16,cx+46,cy+6);x.stroke()}
+ else if(kind==='open'){const rx=22+lv*11,ry=10+lv*11;x.fillStyle=dk;x.beginPath();x.ellipse(cx,cy+8,rx,ry,0,0,7);x.fill();if(lv>1){x.fillStyle=tg;x.beginPath();x.ellipse(cx,cy+8+ry*.55,rx*.6,ry*.38,0,0,7);x.fill()}x.beginPath();x.ellipse(cx,cy+8,rx,ry,0,0,7);x.stroke()}
+ else if(kind==='wide'){const w=44+lv*12,d=12+lv*12;x.fillStyle=dk;x.beginPath();x.moveTo(cx-w,cy-6);x.lineTo(cx+w,cy-6);x.quadraticCurveTo(cx+w,cy-6+d*1.6,cx,cy-6+d*1.6);x.quadraticCurveTo(cx-w,cy-6+d*1.6,cx-w,cy-6);x.closePath();x.fill();
+  x.save();x.clip();x.fillStyle=tg;x.beginPath();x.ellipse(cx,cy-6+d*1.5,w*.55,d*.6,0,0,7);x.fill();x.restore();x.beginPath();x.moveTo(cx-w,cy-6);x.lineTo(cx+w,cy-6);x.quadraticCurveTo(cx+w,cy-6+d*1.6,cx,cy-6+d*1.6);x.quadraticCurveTo(cx-w,cy-6+d*1.6,cx-w,cy-6);x.closePath();x.stroke()}
+ else if(kind==='oo'){x.fillStyle=dk;x.beginPath();x.ellipse(cx,cy+6,20,26,0,0,7);x.fill();x.stroke()}
+ else if(kind==='blow'){x.fillStyle=dk;x.beginPath();x.ellipse(cx,cy+6,12,14,0,0,7);x.fill();x.lineWidth=10;x.stroke();x.lineWidth=8;[-1,1].forEach(s=>{x.beginPath();x.arc(cx+s*104,cy+2,34,0,7);x.stroke()})}
+ return mthC[key]=new THREE.CanvasTexture(c)}
+let bfK='',bfEk='',bfW=1,bfBl=0;
+function face(s,w,m2){bfSet(s>.15?'open':'smile',s,w,m2)}
+function bfSet(kind,amt,w,m2){bfW=w||1;const lv=(kind==='open'||kind==='wide')?Math.max(1,Math.min(4,Math.round((amt||0)*5))):0,key=kind+lv;
+ if(key!==bfK){bfK=key;bfM.material.map=mouthTex(kind,lv);bfM.material.needsUpdate=true;bfM.visible=true}bfM.scale.setScalar(kind==='smile'?Math.max(.6,Math.min(1.3,m2||1)):1);bfEyes()}
+function bfEyes(){const k=bfBl+'|'+DARK;if(k!==bfEk){bfEk=k;bfE.material.map=eyesTex(0,bfBl?'c':0,0);bfE.material.needsUpdate=true;bfE.visible=true}bfE.scale.set(bfW,1,1)}
+function bfStep(now){const b=(now%4300)<140?1:0;if(b!==bfBl){bfBl=b;if(bfE.visible)bfEyes()}}
 const _vb=document.getElementById('ver'),_mp=new THREE.Vector3(),_ma=new THREE.Vector3(),_mb=new THREE.Vector3();
 function placeVer(){if(!_vb)return;head.updateMatrixWorld(true);cam.updateMatrixWorld(true);const r=cv.getBoundingClientRect();
  const pr=v=>{v.project(cam);return[r.left+(v.x+1)/2*r.width,r.top+(1-v.y)/2*r.height]};
@@ -1701,7 +1721,7 @@ function doFlick(p,dir){const now=performance.now();
  for(let i=0;i<mv.length-1;i++)bang(wpf(mv[i][0]).add(wpf(mv[i+1][0])).multiplyScalar(.5).add(new THREE.Vector3(0,.75,0)),fl[i].pre+fl[i].mv*.3+i*80);
  lockT=now+Math.max(...fl.map(f=>f.d))+mv.length*80+200;setA(null);scoreCheck();mvd=true}
 function flyStep(p,now,tt){const f=p.fly,g=p.grp,s0=f.s0,yI=idle(g,tt,p.type),sl=1;
- const eym=g.userData.all[3];if((f.kind==='roll'||f.kind==='shove'||f.beam)&&!f.cl&&now>=f.t0-200){f.cl=1;eym.map=eyesTex(p.type,'c');eym.needsUpdate=true}if(f.angry&&!f.ang){f.ang=1;eym.map=eyesTex(p.type,1);eym.needsUpdate=true}
+ const eym=g.userData.all[3];if((f.kind==='roll'||f.kind==='shove'||f.beam)&&!f.cl&&now>=f.t0-200){f.cl=1;eym.map=eyesTex(p.type,'c',p.grp.userData.ev);eym.needsUpdate=true}if(f.angry&&!f.ang){f.ang=1;eym.map=eyesTex(p.type,1,p.grp.userData.ev);eym.needsUpdate=true}
  if(now>=f.t0)f.el=(f.el||0)+FD*1000*sl;
  const t=f.el||0,pre=f.pre,mT=f.mv,post=f.post,kP=pre?Math.min(1,t/pre):1,kM=Math.min(1,Math.max(0,(t-pre)/mT)),kO=post?Math.min(1,Math.max(0,(t-pre-mT)/post)):0,yT=Math.atan2(f.dx,f.dz),P=g.position;
  let yaw=f.face?(t<pre?la(yI,yT,eo(kP)):yT):yI,sy=1,sw=1,pitch=0,tum=null,rq=null,lr=0;const cr=f.first?(t<pre?eo(kP):Math.max(0,1-kM*6)):0;
@@ -1722,12 +1742,12 @@ function flyStep(p,now,tt){const f=p.fly,g=p.grp,s0=f.s0,yI=idle(g,tt,p.type),sl
  else{const c=Math.min(1,kM/.2),m=kM>.7?Math.max(0,1-(kM-.7)/.3):1;P.y=f.y0;sw=(1+.75*c)*m;sy=(1-.92*c)*m}
  g.scale.set(s0.x*sw,s0.y*sy,s0.z*sw);if(tum)g.rotation.set(tum[0],tum[1],tum[2]);else g.rotation.set(pitch,yaw,0);
  if(rq){g.quaternion.premultiply(rq);const c0=new THREE.Vector3(0,.8*s0.y,0),c2=c0.clone().applyQuaternion(rq);g.position.add(c0.sub(c2))}
- if(lr){const yw=yaw,lx=f.dx*Math.cos(yw)-f.dz*Math.sin(yw),lz=f.dx*Math.sin(yw)+f.dz*Math.cos(yw);g.rotation.x+=.55*lr*lz;g.rotation.z-=.55*lr*lx}
+ if(lr){const yw=yaw,lx=f.dx*Math.cos(yw)-f.dz*Math.sin(yw),lz=f.dx*Math.sin(yw)+f.dz*Math.cos(yw);g.rotation.x+=.55*lr*lz;g.rotation.z-=.55*lr*lx;const sy=g.userData.sym;if(sy&&Math.floor(f.t0)%3){sy.rotation.x=1.4*lr*lz;sy.rotation.z=-1.4*lr*lx;sy.position.x+=.22*lr*lx;sy.position.z+=.22*lr*lz;sy.position.y-=.12*lr}}
  if(f.kind==='fall'||f.kind==='eject'||f.kind==='roll'){const u=g.userData,tf=t/1000,am=f.kind==='roll'?Math.min(1,kM*8)*(1-kO):Math.min(1,kM*8);
   u.arms.forEach((a,i)=>a.rotation.set(Math.sin(tf*17+i*2.3)*1.4*am,0,(i?-1:1)*(1+Math.cos(tf*13+i)*.9)*am));
   u.feet.forEach((l,i)=>l.rotation.set(Math.sin(tf*15+i*3)*1.0*am,0,(i?-1:1)*(.4+Math.sin(tf*12+i)*.6)*am));
   if(f.kind!=='roll'&&!f.rel&&kM>.1){f.rel=1;const fa=f.kind==='fall';dropSym(p,fa?f.dx*2.2:Math.cos(az)*3,fa?2.5:6,fa?f.dz*2.2:-Math.sin(az)*3)}}
- if(t>=pre+mT+post){if(f.ang||f.cl){eym.map=eyesTex(p.type);eym.needsUpdate=true;p.bc=false}if(f.kind==='slide'||f.kind==='up'||f.kind==='down'||f.kind==='ring'||f.kind==='roll'||f.kind==='shove'){p.fly=null;g.scale.copy(s0);if(f.face||f.kind==='ring')p.yb={t0:now,from:yaw}}else{scene.remove(g);pieces=pieces.filter(q=>q!==p)}}}
+ if(t>=pre+mT+post){if(f.ang||f.cl){eym.map=eyesTex(p.type,0,p.grp.userData.ev);eym.needsUpdate=true;p.bc=false}if(f.kind==='slide'||f.kind==='up'||f.kind==='down'||f.kind==='ring'||f.kind==='roll'||f.kind==='shove'){p.fly=null;g.scale.copy(s0);if(f.face||f.kind==='ring')p.yb={t0:now,from:yaw}}else{scene.remove(g);pieces=pieces.filter(q=>q!==p)}}}
 const DIRS=[{t:'v',s:1},{t:'v',s:-1},{t:'h',di:1,dj:0},{t:'h',di:-1,dj:0},{t:'h',di:0,dj:1},{t:'h',di:0,dj:-1}];
 function evalG(G,me){const op=3-me,ws=winL(G);let s=0,mc=0,oc=0;ws.forEach(L=>{s+=G[L[0]]==me?1000:-1000});
  G.forEach(v=>{if(v==me)mc++;else if(v==op)oc++});s+=(mc-oc)*14;
@@ -1896,11 +1916,11 @@ function doScore(){const ws=pend;pend=null;scoring=true;growReq=true;dmBig();con
   root.position.copy(A).addScaledVector(d,-4.1);if(Math.abs(d.y)>.95)root.up.set(0,0,-1);root.lookAt(root.position.clone().add(d));root.scale.setScalar(.001);
   const PL=SUNPAL[ri%SUNPAL.length],coreM=new THREE.MeshBasicMaterial({color:PL[0]}),ink=new THREE.MeshBasicMaterial({color:0x1d2a00}),cm=new THREE.MeshBasicMaterial({color:PL[2]});
   const core=new THREE.Mesh(new THREE.SphereGeometry(2.1,16,12),coreM),wire=new THREE.Mesh(new THREE.IcosahedronGeometry(3.1,1),wm(new THREE.Color(q.R)));root.add(core,wire);
-  const eyes=[];[-1,1].forEach(sg=>{const e=new THREE.Mesh(new THREE.CircleGeometry(.065,10),ink);e.position.set(sg*.14,.16,2.08);e.scale.y=1.6;root.add(e);eyes.push(e);
+  const eyes=[];[-1,1].forEach(sg=>{const e=sunEye(sg);e.position.set(sg*.14,.16,2.11);e.scale.y=1.6;root.add(e);eyes.push(e);
    const c2=new THREE.Mesh(new THREE.SphereGeometry(.1,8,6),cm);c2.position.set(sg*.27,-.03,2.06);c2.userData.sg=sg;root.add(c2);ch.push(c2)});
-  const ns=new THREE.Mesh(new THREE.SphereGeometry(.035,8,6),ink);ns.position.set(0,.07,2.1);root.add(ns);
-  const mo=new THREE.Mesh(new THREE.CircleGeometry(.05,10),ink);mo.position.set(0,-.04,2.115);root.add(mo);
-  const sml=new THREE.Mesh(new THREE.TorusGeometry(.09,.014,6,14,PI),ink);sml.rotation.z=PI;sml.position.set(0,.045,2.115);sml.visible=false;root.add(sml);
+  const ns=new THREE.Mesh(new THREE.SphereGeometry(.035,8,6),ink);ns.position.set(0,.065,2.1);ns.scale.setScalar(.8);root.add(ns);
+  const mo=new THREE.Mesh(new THREE.CircleGeometry(.05,10),ink);mo.position.set(0,-.11,2.115);root.add(mo);
+  const sml=new THREE.Mesh(new THREE.TorusGeometry(.09,.014,6,14,PI),ink);sml.rotation.z=PI;sml.position.set(0,-.02,2.115);sml.visible=false;root.add(sml);
   const L2=70,bm=new THREE.Group();bm.position.z=2.1;bm.scale.z=.001;root.add(bm);
   [[.5,.2],[.22,.5]].forEach(([r,o])=>{const geo=new THREE.CylinderGeometry(r,r,L2,14,1,true);geo.translate(0,L2/2,0);geo.rotateX(PI/2);
    const m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:0xffd54a,transparent:true,opacity:o,depthWrite:false,side:THREE.DoubleSide}));m.renderOrder=4;m.userData.o=o;bm.add(m)});
@@ -2036,13 +2056,20 @@ const xG=(()=>{const th=.65,L=.575,w=.12,cr=(u,v)=>u[0]*v[1]-u[1]*v[0],
  const g=new THREE.ExtrudeGeometry(new THREE.Shape(pts.map(p=>new THREE.Vector2(p[0],p[1]))),{depth:.09,bevelEnabled:false});g.rotateX(-PI/2);g.translate(0,-.045,0);return g})();
 const ringE=new THREE.EdgesGeometry(ringG,35),xE=new THREE.EdgesGeometry(xG,20);
 const eyeC={};
-function eyesTex(type,ang){const cls=ang==='c',key=(DARK?'d':'')+type+(cls?'c':ang?'a':'');if(eyeC[key])return eyeC[key];const c=document.createElement('canvas'),h=type?232:128,ry=type?77:57;c.width=256;c.height=h;const x=c.getContext('2d');
- x.lineWidth=9;x.strokeStyle='#000';x.lineCap='round';[78,178].forEach((cx,i)=>{if(cls){x.lineWidth=12;x.beginPath();x.arc(cx,h/2-16,42,.18*PI,.82*PI);x.stroke();return}x.fillStyle='#fff';x.beginPath();x.ellipse(cx,h/2,50,ry,0,0,7);x.fill();x.stroke();
-  x.fillStyle='#000';x.beginPath();x.arc(cx+(ang?(i?-8:8):(i?-12:12)),h/2+(ang?14:7),type?21:19,0,7);x.fill();
+function eyesTex(type,ang,ev){ev=ev|0;const cls=ang==='c',key=(DARK?'d':'')+type+(cls?'c':ang?'a':'')+ev;if(eyeC[key])return eyeC[key];const c=document.createElement('canvas'),h=type?232:128,ry=type?77:57;c.width=256;c.height=h;const x=c.getContext('2d');
+ x.lineWidth=9;x.strokeStyle='#000';x.lineCap='round';[78,178].forEach((cx,i)=>{if(cls){x.lineWidth=12;x.beginPath();x.arc(cx,h/2-16,42,.18*PI,.82*PI);x.stroke();return}
+  x.fillStyle='#fff';x.beginPath();x.ellipse(cx,h/2,50,ry,0,0,7);x.fill();x.stroke();
+  const inw=i?-1:1,pr=(type?21:19)*(ang?1:ev===3?.6:ev===4?1.35:1),px=cx+inw*(ang?8:ev===1?6:12),py=h/2+(ang?14:ev===1?-ry*.38:ev===2?ry*.3:7);
+  x.fillStyle='#000';x.beginPath();x.arc(px,py,pr,0,7);x.fill();
+  if(ev===4&&!ang){x.fillStyle='#fff';x.beginPath();x.arc(px-pr*.35,py-pr*.35,pr*.32,0,7);x.fill()}
+  if(ev===2&&!ang){const ly=h/2-ry*.1;x.save();x.globalCompositeOperation='destination-out';x.fillRect(cx-60,0,120,ly);x.restore();x.lineWidth=11;x.beginPath();x.moveTo(cx-50,ly);x.lineTo(cx+50,ly);x.stroke();x.lineWidth=9}
   if(ang){const sg=i?-1:1;x.lineWidth=16;x.beginPath();x.moveTo(cx-sg*54,h/2-ry-6);x.lineTo(cx+sg*46,h/2-ry*.25);x.stroke();x.lineWidth=9}});
  if(DARK){const id=x.getImageData(0,0,256,h),d=id.data;for(let i=0;i<d.length;i+=4){d[i]=255-d[i];d[i+1]=255-d[i+1];d[i+2]=255-d[i+2]}x.putImageData(id,0,0)}return eyeC[key]=new THREE.CanvasTexture(c)}
+/* one eye, for the sun: same style as the pieces' eyes, pupil looking inward */
+const oneEyeC={};function oneEyeTex(sg){if(oneEyeC[sg])return oneEyeC[sg];const c=document.createElement('canvas');c.width=128;c.height=128;const x=c.getContext('2d');x.lineWidth=10;x.strokeStyle='#000';x.fillStyle='#fff';x.beginPath();x.ellipse(64,64,50,58,0,0,7);x.fill();x.stroke();x.fillStyle='#000';x.beginPath();x.arc(64-sg*14,70,22,0,7);x.fill();return oneEyeC[sg]=new THREE.CanvasTexture(c)}
+function sunEye(sg){const m=new THREE.Mesh(new THREE.PlaneGeometry(.15,.11),new THREE.MeshBasicMaterial({map:oneEyeTex(sg),transparent:true,depthWrite:false}));m.renderOrder=3;return m}
 function setDark(on){DARK=on;if(on)document.documentElement.setAttribute('data-theme','dark');else document.documentElement.removeAttribute('data-theme');
- [...ghosts.map((x,i)=>({grp:x,type:i})),...pieces].forEach(p=>{const m=p.grp.userData.all&&p.grp.userData.all[3];if(m&&m.map){m.map=eyesTex(p.type);m.needsUpdate=true}})}
+ [...ghosts.map((x,i)=>({grp:x,type:i})),...pieces].forEach(p=>{const m=p.grp.userData.all&&p.grp.userData.all[3];if(m&&m.map){m.map=eyesTex(p.type,0,p.grp.userData.ev);m.needsUpdate=true}})}
 function limbG(a,b,r,mat,par,ol,endM,endS){const g=new THREE.Group();g.position.set(...a);par.add(g);const v=new THREE.Vector3(b[0]-a[0],b[1]-a[1],b[2]-a[2]),len=v.length();
  const m=mk(new THREE.CylinderGeometry(r,r,len,6),mat,g,[v.x/2,v.y/2,v.z/2],null,ol,1.7);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),v.clone().normalize());
  if(endM)mk(SG,endM,g,[v.x,v.y,v.z],endS,ol);return g}
@@ -2054,10 +2081,10 @@ const xBarG=new THREE.BoxGeometry(R(1.18),R(.2),R(.32)),xBarE=new THREE.EdgesGeo
 function makePiece(type,ghost){
  const f=c=>new THREE.MeshToonMaterial({color:c,gradientMap:GM,transparent:ghost,opacity:ghost?.5:1});
  const w=f(0xffffff),k=f(0x1a1a1a),bk=f(0x18181b),oo=new THREE.LineBasicMaterial({color:0,transparent:ghost,opacity:ghost?.5:1}),o=new THREE.MeshBasicMaterial({visible:false,color:0,side:THREE.BackSide,transparent:ghost,opacity:ghost?.5:1}),
-  ey=new THREE.MeshBasicMaterial({map:eyesTex(type),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,opacity:ghost?.5:1});
+  ey=new THREE.MeshBasicMaterial({map:null,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,opacity:ghost?.5:1});
  const root=new THREE.Group(),up=new THREE.Group(),face=new THREE.Group(),feet=[],arms=[];let sym=null;up.add(face);root.add(up);root.rotation.order='YXZ';
- const uy=R(.62),fy=R(.55);up.position.y=uy;
- [-1,1].forEach(s=>{const lg=limbG([s*R(.24),fy,0],[s*R(.24),R(.2),0],R(.105),k,root,o,k,[R(.17),R(.13),R(.22)]);mk(new THREE.BoxGeometry(R(.32),R(.07),R(.46)),w,lg,[0,-R(.515),R(.05)]);feet.push(lg)});
+ const uy=R(.62),fy=R(.86),ev=ghost?0:Math.random()*5|0;up.position.y=uy;
+ [-1,1].forEach(s=>{const lg=limbG([s*R(.24),fy,0],[s*R(.24),R(.2),0],R(.105),k,root,o,k,[R(.17),R(.13),R(.22)]);feet.push(lg)});
  if(!type){
   mk(new THREE.SphereGeometry(R(.54),18,10,0,PI*2,PI*.48,PI*.52),k,up,[0,R(.34),0],null,o);
   mk(new THREE.TorusGeometry(R(.54),R(.045),6,24),k,up,[0,R(.34),0]).rotation.x=PI/2;
@@ -2066,21 +2093,28 @@ function makePiece(type,ghost){
   [-1,1].forEach(s=>arms.push(limbG([s*R(.46),R(.5),0],[s*R(.62),R(.88),R(.04)],R(.075),w,up,o,w,[R(.105),R(.105),R(.105)])));
   const rg=new THREE.Mesh(oRingG,[bk,w]);rg.position.set(0,R(1),0);up.add(rg);rg.add(new THREE.LineSegments(oRingE,oo));sym=rg}
  else{
-  mk(new THREE.SphereGeometry(R(.42),16,10,0,PI*2,PI*.45,PI*.55),k,up,[0,R(.26),0],null,o);
-  mk(new THREE.TorusGeometry(R(.42),R(.042),6,22),k,up,[0,R(.26),0]).rotation.x=PI/2;
+  const sb=new THREE.BoxGeometry(R(.66),R(.38),R(.5)),sht=mk(sb,k,up,[0,R(.08),0],null,o);sht.add(new THREE.LineSegments(new THREE.EdgesGeometry(sb),oo));
+  mk(new THREE.BoxGeometry(R(.7),R(.06),R(.54)),k,up,[0,R(.27),0]);
   const tb=new THREE.BoxGeometry(R(.62),R(.96),R(.48)),tor=mk(tb,w,face,[0,R(.74),0],null,o);tor.add(new THREE.LineSegments(new THREE.EdgesGeometry(tb),oo));
   const d=new THREE.Mesh(new THREE.PlaneGeometry(R(.46),R(.42)),ey);d.position.set(0,R(.94),R(.242));face.add(d);
   [-1,1].forEach(s=>arms.push(limbG([s*R(.3),R(.9),0],[s*R(.5),R(1.24),R(.04)],R(.072),w,up,o,w,[R(.1),R(.1),R(.1)])));
   const xs=new THREE.Group();[-PI/4,PI/4].forEach(a=>{const b=new THREE.Mesh(xBarG,[w,w,bk,w,w,w]);b.rotation.y=a;b.add(new THREE.LineSegments(xBarE,oo));xs.add(b)});xs.position.set(0,R(1.36),0);up.add(xs);sym=xs}
- root.userData={up,face,feet,arms,sym,fy,uy,all:[w,k,o,ey,oo,bk],type,mode:Math.random()*3|0,spd:.8+Math.random()*.6};if(!ghost)root.traverse(c=>{if(c.isMesh&&c.material!==o&&c.material!==ey&&c.material!==oo){c.castShadow=c.receiveShadow=true}});paint(root);return root}
-function paint(g){const u=g.userData;u.all[0].color.set(pcol(u.type,0));u.all[1].color.set(pcol(u.type,1))}
-function idle(g,tt,type){const u=g.userData,m=u.mode,sp=u.spd,s=Math.sin(tt*1.3*sp),d=Math.sin(tt*5*sp);
- let sh=0,lean=0,bob=0,sq=1,yaw=Math.sin(tt*.4)*.25,look=Math.sin(tt*.55)*.9+Math.sin(tt*1.9)*.15,lift=s,amp=.04;
+ ey.map=eyesTex(type,0,ev);
+ root.userData={up,face,feet,arms,sym,fy,uy,ev,sy0:sym.position.y,ph0:Math.random()*9,dh:ghost?0:(Math.random()-.5)*16,dl:ghost?0:(Math.random()-.5)*.08,all:[w,k,o,ey,oo,bk],type,mode:Math.random()*8|0,spd:.8+Math.random()*.6};if(!ghost)root.traverse(c=>{if(c.isMesh&&c.material!==o&&c.material!==ey&&c.material!==oo){c.castShadow=c.receiveShadow=true}});paint(root);return root}
+function paint(g){const u=g.userData;u.all[0].color.set(pcol(u.type,0));u.all[1].color.set(pcol(u.type,1));if(u.dh||u.dl){u.all[0].color.offsetHSL(0,0,u.dl*.35);u.all[1].color.offsetHSL(u.dh/360,0,u.dl)}}
+function idle(g,tt,type){const u=g.userData,sp=u.spd,m=((u.mode+Math.floor(tt/9+(u.ph0||0)))%8+8)%8,s=Math.sin(tt*1.3*sp),d=Math.sin(tt*5*sp);
+ let sh=0,lean=0,bob=0,sq=1,yaw=Math.sin(tt*.4)*.25,look=Math.sin(tt*.55)*.9+Math.sin(tt*1.9)*.15,lift=s,amp=.04,both=0,swz=0;
  if(m===0){sh=s*.09;lean=-s*.1;sq=1-Math.abs(s)*.03}
  else if(m===1){bob=Math.abs(d)*.05;sq=1+d*.07;lean=Math.sin(tt*2.5*sp)*.12;yaw=Math.sin(tt*2.5*sp)*.4;look=Math.sin(tt*1.2)*.4;lift=d;amp=.07}
- else{sh=s*.04;lean=-s*.05;sq=1+Math.sin(tt*2.2*sp)*.035;yaw*=1.6;look*=1.3}
+ else if(m===2){sh=s*.04;lean=-s*.05;sq=1+Math.sin(tt*2.2*sp)*.035;yaw*=1.6;look*=1.3}
+ else if(m===3){const hp=Math.sin(tt*5.2*sp),h=Math.max(0,hp);bob=h*.08;sq=1-.06*h+.06*Math.max(0,-hp);both=h;look*=.4}/* hop */
+ else if(m===4){const w=Math.sin(tt*6*sp);yaw=w*.6;sh=w*.03;lift=Math.sin(tt*12*sp);amp=.05;look=-w*.5}/* twist */
+ else if(m===5){const w=Math.sin(tt*3.2*sp);swz=w*.45;lean=w*.09;bob=Math.abs(w)*.03;lift=w;amp=.05}/* sign wave */
+ else if(m===6){const q=Math.floor(tt*2.4*sp);look=((q%4)-1.5)*.5;yaw=(q>>1)%2?.3:-.3;bob=(q%2)*.035;lift=q%2?1:-1;amp=.03}/* robot */
+ else{const w=Math.sin(tt*3*sp);sh=w*.09;lean=-w*.1;lift=w;amp=.06;yaw=w*.2}/* side step */
  const w=1/Math.sqrt(sq);u.up.position.set(sh,u.uy+bob,0);u.up.rotation.set(Math.sin(tt*.8)*.04,0,lean);u.up.scale.set(w,sq,w);u.face.rotation.y=look;
- u.feet[0].position.y=u.fy+Math.max(0,lift)*amp;u.feet[1].position.y=u.fy+Math.max(0,-lift)*amp;
+ u.feet[0].position.y=u.fy+(both?both*.07:Math.max(0,lift)*amp);u.feet[1].position.y=u.fy+(both?both*.07:Math.max(0,-lift)*amp);
+ if(u.sym&&u.sy0!=null){u.sym.rotation.set(0,0,swz);u.sym.position.set(0,u.sy0,0)}
  return az+yaw}
 const ghosts=[makePiece(0,true),makePiece(1,true)];ghosts.forEach(x=>{x.visible=false;scene.add(x)});
 function clip(g,pl){g.userData.all.forEach(m=>{m.clippingPlanes=pl?[pl]:null;m.needsUpdate=true})}
@@ -2112,7 +2146,7 @@ function place(){if(aim==null||(aim/9|0)>=FL||over||pend||scoring||performance.n
  g[a]=turn+1;CH[turn]=Math.min(2,CH[turn]+1);scoreCheck();turn^=1;mvd=false}
 function blinkStep(p,now){if(!p.grp.userData.all[3])return;if(p.bk==null)p.bk=now+1500+Math.random()*5000;
  let cl=now>=p.bk&&now<p.bk+140;if(now>=p.bk+140){p.bk=now+(Math.random()<.2?260:2500+Math.random()*6000)}
- const w=!!(p.eyeForce||cl);if(w!==p.bc){p.bc=w;const e=p.grp.userData.all[3];e.map=eyesTex(p.type,w?'c':0);e.needsUpdate=true}}
+ const w=!!(p.eyeForce||cl);if(w!==p.bc){p.bc=w;const e=p.grp.userData.all[3];e.map=eyesTex(p.type,w?'c':0,p.grp.userData.ev);e.needsUpdate=true}}
 function anim(p,now){if(p.push)return;p.sp=(p.sp||1)+((p.hot?1.45:1)-(p.sp||1))*.08;p.tt=(p.tt==null?p.ph:p.tt)+FD*p.sp;const g=p.grp,dur=p.type?1800:800,pr=Math.min(1,(now-p.t0)/dur),tt=p.tt;if(p.fly){flyStep(p,now,tt);return}
  if(pr<1){if(!p.type){const e=1+2.4*(pr-1)**3+1.4*(pr-1)**2;g.position.y=p.Y+(e-1)*1.4;p.hole.material.opacity=1-pr;idle(g,tt,0);g.rotation.y=az}
   else{const q=1-pr,s=Math.sin(pr*14)*.8*q;g.position.set(p.x+Math.cos(az)*s,p.Y+(p.Ys-p.Y)*q,p.z-Math.sin(az)*s);
@@ -2132,7 +2166,7 @@ function frame(now){if(intro===0)placeVer();netPump();requestAnimationFrame(fram
  if(mn)posMenu();
  stars.forEach(sp=>{const u=sp.userData,t=(now-u.t0)/1000,e=eob(Math.min(1,t/.5));sp.position.set(u.u*(fw/2)/camZ+Math.sin(now/1700+u.ph)*.12,u.v*(fh/2)/camZ+Math.cos(now/1300+u.ph)*.12,-60);sp.scale.setScalar(u.sz*e*(1+.12*Math.sin(now/400+u.ph))/camZ);sp.material.rotation=Math.sin(now/2000+u.ph)*.3;sp.material.color.set(TH[th].R)});
  for(let i=fx.length-1;i>=0;i--){const f=fx[i],k=(now-f.t0)/f.d;if(k>=1){f.kill();fx.splice(i,1)}else if(k>=0)f.upd(k)}
- dmFrame(dt);focStep(dt,now);cmpFrame();towerStep();if(csOn){csStep(now);rend.render(scene2,cam2)}else{rend.render(scene,cam);cmStep(rn)}
+ dmFrame(dt);focStep(dt,now);cmpFrame();towerStep();bfStep(now);if(csOn){csStep(now);rend.render(scene2,cam2)}else{rend.render(scene,cam);cmStep(rn)}
  let s;if(!over)s=`<b>${turn?'X':'O'}’s turn</b><small>hold a panel, let go to place</small>`;
  else if(!fin)s=last;else s=`<b>${win?(g[win[0]]==1?'O':'X')+' wins!':'Draw'}</b><small>tap ↻ to play again</small>`;
  if(s!==last){last=s;st.innerHTML=s}}
@@ -2164,7 +2198,7 @@ function _shield(q){if(!pwGuard(q)||q.type!==turn)return false;if(!pwOK()){nope(
 /* slam: knock an opponent's piece clean off the tower, Smash-style: hitstop, launch, twinkle */
 function _slam(q){if(!pwGuard(q)||q.type===turn)return false;if(!pwOK()){nope();return false}pwUse();mvd=true;const now=performance.now();
  g[q.a]=0;pieces=pieces.filter(p=>p!==q);q.hole&&scene.remove(q.hole);q.a=-1;
- const gr=q.grp,s0=gr.position.clone(),out=new THREE.Vector3(q.x||.4,0,q.z||.4).normalize(),eym=gr.userData.all[3];eym.map=eyesTex(q.type,'c');eym.needsUpdate=true;
+ const gr=q.grp,s0=gr.position.clone(),out=new THREE.Vector3(q.x||.4,0,q.z||.4).normalize(),eym=gr.userData.all[3];eym.map=eyesTex(q.type,'c',q.grp.userData.ev);eym.needsUpdate=true;
  try{navigator.vibrate&&navigator.vibrate([25,110,50])}catch(e){}let tw=false;
  fx.push({t0:now,d:1700,upd(k){const T1=k*1.7;if(T1<.16){gr.position.set(s0.x+(Math.random()-.5)*.08,s0.y,s0.z+(Math.random()-.5)*.08);return}
    const t=T1-.16;gr.position.set(s0.x+out.x*13*t,s0.y+8.5*t-3.5*t*t,s0.z+out.z*13*t);gr.rotation.x+=.32;gr.rotation.z+=.21;gr.scale.setScalar(Math.max(.05,1-t*.55));
@@ -2237,9 +2271,9 @@ mu.onclick=()=>{musicOn=!musicOn;mu.setAttribute('aria-pressed',musicOn);if(musM
 document.addEventListener('visibilitychange',()=>document.hidden?(bgm.pause(),dmStop()):startMusic());
 addEventListener('resize',size);addEventListener('orientationchange',()=>setTimeout(size,250));reset();applyTh();size();head.position.y=-1.8;el=-.4;az=PI/2;updCam();plat.visible=false;requestAnimationFrame(frame);
 /* ---------- diegetic music: the building beatboxes, the pieces sing (LocoRoco-style layers) ---------- */
-let musMode='track';try{musMode=localStorage.getItem('ttt_mus')==='diegetic'?'diegetic':'track'}catch(e){}
+let musMode='diegetic';try{musMode=localStorage.getItem('ttt_mus2')==='track'?'track':'diegetic'}catch(e){}
 const DM={on:false,iv:0,next:0,st:0,bus:null,master:null,out:null,nb:null,mouth:0,hits:[],bs:[],seen:new WeakSet(),fz:false};
-const DM_S=60/96/4,DM_SC=[0,2,4,5,7,9,11],DM_CH=[[0,2,4],[5,7,9],[3,5,7],[4,6,8]];/* D major: I vi IV V, one chord per bar */
+const DM_S=60/170/4,DM_M=DM_S*2,DM_SC=[0,2,4,5,7,9,11],DM_CH=[[0,2,4],[5,7,9],[3,5,7],[4,6,8]];/* D major: I vi IV V, one chord per bar */
 const DM_FL=[{cut:1400,v:1.1,o:-7},{cut:2500,v:1,o:0},{cut:3900,v:.85,o:7}];/* floor: register and tone */
 const dmHz=d=>{const o=Math.floor(d/7);return 293.66*Math.pow(2,o+DM_SC[d-o*7]/12)};/* degree 0 = D4 */
 /* the two songs, in scale degrees of D (0 = D4), 16 steps a bar: [step, length, degree, syllable] */
@@ -2280,8 +2314,8 @@ function dmHit(t,k,v){const rec=VOX['beat_'+{k:'boom',s:'pff',h:'ts',c:'kah'}[k]
  else if(k==='s'){dmNz(t,'bandpass',1900,.9,.004,.15,.75*v);dmNz(t,'highpass',3200,.7,.001,.025,.4*v);
   const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.setValueAtTime(240,t);o.frequency.exponentialRampToValueAtTime(170,t+.08);g.gain.setValueAtTime(.22*v,t);g.gain.exponentialRampToValueAtTime(.001,t+.09);o.connect(g);g.connect(DM.bus);o.start(t);o.stop(t+.1)}
  else if(k==='c'){dmNz(t,'highpass',2500,.8,.001,.03,.55*v);dmNz(t,'bandpass',1200,1.4,.01,.12,.5*v)}
- else dmNz(t,'highpass',7000,.7,.002,.045,.3*v);
- DM.hits.push([t,{k:.55,s:.9,c:1,h:.22}[k]*v])}
+ else if(k==='r')dmNz(t,'bandpass',7400,2.5,.002,.2,.3*v);else dmNz(t,'highpass',7000,.7,.002,.045,.3*v);
+ DM.hits.push([t,{k:.55,s:.9,c:1,h:.22,r:.1}[k]*v,k])}
 function dmHum(t,hz,dur){const o=ac.createOscillator(),o2=ac.createOscillator(),lp=ac.createBiquadFilter(),g=ac.createGain();o.type='sine';o2.type='triangle';o.frequency.value=hz;o2.frequency.value=hz*2.003;
  lp.type='lowpass';lp.frequency.value=480;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.3,t+.06);g.gain.setValueAtTime(.3,t+dur-.08);g.gain.linearRampToValueAtTime(0,t+dur);
  const g2=ac.createGain();g2.gain.value=.25;o.connect(lp);o2.connect(g2);g2.connect(lp);lp.connect(g);g.connect(DM.bus);[o,o2].forEach(x=>{x.start(t);x.stop(t+dur+.02)})}
@@ -2300,7 +2334,7 @@ function dmSynth(t,hz,dur,type,f,pan,vel,syl){const F=DM_FL[f],S=SYL[syl]||SYL.o
 const _dv=new THREE.Vector3();
 function dmPan(p){try{_dv.set(p.x,p.Y,p.z).project(cam);return Math.max(-.8,Math.min(.8,_dv.x*.8))}catch(e){return 0}}
 /* one sung note by piece p; d = degree of D (0 = D4) before the floor's octave */
-function dmNote(p,d,steps,syl,t,vel,lo){const f=p.a/9|0;d+=DM_FL[f].o;if(lo!=null)while(d<lo)d+=7;const hz=dmHz(d),dur=steps*DM_S*.93,v=vel*DM_FL[f].v*DM.vs,k=(p.type?'x_':'o_')+syl,rec=VOX[k];
+function dmNote(p,d,steps,syl,t,vel,lo){const f=p.a/9|0;d+=DM_FL[f].o;if(lo!=null)while(d<lo)d+=7;const hz=dmHz(d),dur=steps*DM_M*.93,v=vel*DM_FL[f].v*DM.vs,k=(p.type?'x_':'o_')+syl,rec=VOX[k];
  if(rec)dmSamp(rec,t,hz/rec.hz,dur,v*2.2,dmPan(p));else dmSynth(t,hz,dur,p.type,f,dmPan(p),v,syl);
  if(!p.sg||p.sg[1]<t)p.sg=[t,t+dur];else p.sg[1]=t+dur}
 /* what each piece sings: the more pieces of a type, the more of its song you hear */
@@ -2320,9 +2354,7 @@ const BACK=[
  (p,S,c,s,t)=>s===0&&dmNote(p,dmWrap(c[2],-1),15,'mm',t,.08),
  (p,S,c,s,t)=>s===14&&dmNote(p,dmWrap(c[0],2),2,'la',t,.08)];
 function dmTeams(){const T=[[],[]];pieces.forEach(p=>{if(p.done&&!p.fly&&!p.sc&&!p.push&&g[p.a]===p.type+1)T[p.type].push(p)});return T}
-function dmStep(st,t){const s=st%16,bar=(st>>4)%4,ch=DM_CH[bar];
- if(s===0||s===10)dmHit(t,'k',1);if(s===4||s===12)dmHit(t,'s',1);if(s===2||s===6||s===8||s===14)dmHit(t,'h',s===14?.8:.55);if(s===7)dmHit(t,'k',.35);if(bar===3&&s===15)dmHit(t,'c',.6);
- if(s===0||s===8)dmHum(t,dmHz(ch[0]-14),DM_S*7.6);
+function dmMel(st,t){const s=st%16,bar=(st>>4)%4,ch=DM_CH[bar];
  const T=dmTeams(),nO=T[0].length,nX=T[1].length;DM.vs=1/Math.sqrt(1+.12*(nO+nX));
  if(nO||nX){const duet=nO===nX,lead=duet?(bar<2?1:0):(nX>nO?1:0),S=SONG[lead][bar];/* more pieces carry the song; level teams trade lines */
   if(compAct()){const L=st>>6;comp.notes.forEach(n=>{if(n.s===st%64&&n.k!==L)dmBld(n,t)});T.forEach((tm,ty)=>tm.forEach((p,i)=>ACC[ty][i]&&ACC[ty][i](p,ch,s,t,st,bar)))}/* your tune: the building sings, pieces accompany */
@@ -2330,17 +2362,35 @@ function dmStep(st,t){const s=st%16,bar=(st>>4)%4,ch=DM_CH[bar];
  else if(compAct()){const L=st>>6;comp.notes.forEach(n=>{if(n.s===st%64&&n.k!==L)dmBld(n,t)})}
  if(s%2===0)T[0].concat(T[1]).forEach(p=>{if(DM.seen.has(p))return;DM.seen.add(p);dmNote(p,dmWrap(ch[2],0),3,'hey',t,.16)});/* a new arrival says hello */}
 /* a line cleared: everyone hits one big chord with the building */
-function dmBig(){if(!DM.on)return;const t=ac.currentTime+.03,ch=DM_CH[(DM.st>>4)%4],T=dmTeams();dmHit(t,'k',1.1);dmHit(t,'c',1);
+function dmBig(){if(!DM.on)return;const t=ac.currentTime+.03,ch=DM_CH[(DM.st>>5)%4],T=dmTeams();dmHit(t,'k',1.1);dmHit(t,'c',1);
  T[0].concat(T[1]).forEach((p,i)=>dmNote(p,dmCt(ch,i%4)+(i%4===0?-7:0),8,'la',t,.14))}
+/* jungle drum and bass (ver.0.40): the building plays a chopped break at 170 BPM, with a reese bass, rave stabs and a pad; melodies run half-time */
+const JP=[{k:[0,2,10,11],s:[4,12],g:[7,9,15]},{k:[0,2,10],s:[4,12],g:[7,9,14]},{k:[0,6,10],s:[4,12,13],g:[2,7,15]},{k:[0,2],s:[4,8,10,12,13,14,15],g:[6]}],JO=[0,1,0,2,0,1,2,3];
+function dmReese(t,hz,dur){const o1=ac.createOscillator(),o2=ac.createOscillator(),sub=ac.createOscillator(),lp=ac.createBiquadFilter(),g1=ac.createGain(),gs=ac.createGain(),env=ac.createGain();
+ o1.type=o2.type='sawtooth';sub.type='sine';o1.frequency.value=hz*1.005;o2.frequency.value=hz*.995;sub.frequency.value=hz/2;lp.type='lowpass';lp.Q.value=4;
+ lp.frequency.setValueAtTime(200,t);lp.frequency.linearRampToValueAtTime(900,t+dur*.45);lp.frequency.linearRampToValueAtTime(240,t+dur);
+ g1.gain.value=.5;gs.gain.value=.9;o1.connect(g1);o2.connect(g1);g1.connect(lp);lp.connect(env);sub.connect(gs);gs.connect(env);
+ env.gain.setValueAtTime(0,t);env.gain.linearRampToValueAtTime(.2,t+.02);env.gain.setValueAtTime(.2,t+dur-.08);env.gain.linearRampToValueAtTime(0,t+dur);env.connect(DM.bus);[o1,o2,sub].forEach(x=>{x.start(t);x.stop(t+dur+.02)})}
+function dmStab(t,ch){ch.forEach((c,i)=>{const o=ac.createOscillator(),bp=ac.createBiquadFilter(),e=ac.createGain();o.type='square';o.frequency.value=dmHz(dmWrap(c,0));bp.type='bandpass';bp.frequency.value=1500;bp.Q.value=1.2;
+ e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(.05,t+.005);e.gain.exponentialRampToValueAtTime(.001,t+.2);o.connect(bp);bp.connect(e);e.connect(DM.bus);o.start(t);o.stop(t+.22)})}
+function dmPad(t,ch,dur){ch.forEach(c=>{const o=ac.createOscillator(),lp=ac.createBiquadFilter(),e=ac.createGain();o.type='triangle';o.frequency.value=dmHz(dmWrap(c,-3));lp.type='lowpass';lp.frequency.value=1100;
+ e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(.035,t+.5);e.gain.setValueAtTime(.035,t+dur-.6);e.gain.linearRampToValueAtTime(0,t+dur);o.connect(lp);lp.connect(e);e.connect(DM.bus);o.start(t);o.stop(t+dur+.02)})}
+function dmJungle(st,t){const s=st&15,b=(st>>4)&7,P=JP[JO[b]],ms=st&31,ch=DM_CH[(st>>5)&3];
+ if(P.k.includes(s))dmHit(t,'k',1);if(P.s.includes(s))dmHit(t,'s',1);if(P.g.includes(s))dmHit(t,'s',.33);
+ dmHit(t,s&1?'h':'r',s&1?.22:(s%4===0?.5:.3));if(b===7&&s===15)dmHit(t,'c',.7);
+ if(ms===0){dmReese(t,dmHz(ch[0]-14),DM_S*20);dmPad(t,ch,DM_S*31)}if(ms===22)dmReese(t,dmHz(ch[0]-14+(b&2?7:0)),DM_S*9);
+ if(ms===6||(ms===14&&(b&2)))dmStab(t,ch)}
+function dmStep(st,t){dmJungle(st,t);if(!(st&1))dmMel(st>>1,t)}
 function dmTick(){if(!DM.on||!ac)return;if(DM.next<ac.currentTime-.2)DM.next=ac.currentTime+.05;while(DM.next<ac.currentTime+.15){dmStep(DM.st,DM.next);DM.next+=DM_S;DM.st++}}
 function dmStart(){if(DM.on||!dmAC())return;dmBus();dmLoadVox();DM.on=true;const t=ac.currentTime;DM.master.gain.cancelScheduledValues(t);DM.master.gain.setValueAtTime(DM.master.gain.value,t);DM.master.gain.linearRampToValueAtTime(.5,t+.5);
  pieces.forEach(p=>DM.seen.add(p));DM.st=0;DM.next=t+.1;DM.hits.length=0;DM.bs.length=0;clearInterval(DM.iv);DM.iv=setInterval(dmTick,25);dmTick()}
 function dmStop(){if(!DM.on)return;DM.on=false;clearInterval(DM.iv);if(ac&&DM.master){const t=ac.currentTime;DM.master.gain.cancelScheduledValues(t);DM.master.gain.setValueAtTime(DM.master.gain.value,t);DM.master.gain.linearRampToValueAtTime(0,t+.25)}}
 /* each frame: the building's mouth moves with its beat, singers stretch up while they sing */
 function dmFrame(dt){if(!DM.on&&!DM.fz&&!DM.bs.length)return;const tA=ac?ac.currentTime:0;
- while(DM.hits.length&&DM.hits[0][0]<=tA)DM.mouth=Math.max(DM.mouth,DM.hits.shift()[1]);DM.mouth*=Math.exp(-dt*13);
- DM.bs=DM.bs.filter(b=>b[1]>tA-.05);if(DM.bs.some(b=>tA>=b[0]&&tA<=b[1]))DM.mouth=Math.max(DM.mouth,.72+.16*Math.sin(tA*26));/* the building sings */
- if(intro===2){if(DM.on||DM.mouth>.01||DM.bs.length){face(DM.mouth*.62,1,1);DM.fz=true}else if(DM.fz){face(0,1,1);DM.fz=false}}
+ while(DM.hits.length&&DM.hits[0][0]<=tA){const h=DM.hits.shift();if(h[1]>=DM.mouth*.7){DM.mouth=Math.max(DM.mouth,h[1]);DM.mk=h[2]==='k'?'blow':(h[2]==='s'||h[2]==='c')?'wide':'closed'}}DM.mouth*=Math.exp(-dt*13);
+ DM.bs=DM.bs.filter(b=>b[1]>tA-.05);const sb=DM.bs.find(b=>tA>=b[0]&&tA<=b[1]);let kind='smile',amt=0;
+ if(sb){kind={la:'open',bah:'wide',hey:'wide',oo:'oo',doo:'oo',mm:'blow'}[sb[2]]||'open';amt=.6+.2*Math.sin(tA*26)}else if(DM.mouth>.1){kind=DM.mk||'open';amt=DM.mouth}
+ if(intro===2){if(DM.on||DM.mouth>.01||DM.bs.length){bfSet(kind,amt,1,1);DM.fz=true}else if(DM.fz){face(0,1,1);DM.fz=false}}
  pieces.forEach(p=>{const on=DM.on&&p.sg&&tA>=p.sg[0]&&tA<=p.sg[1];p.sgE=(p.sgE||0)+((on?1:0)-(p.sgE||0))*Math.min(1,dt*16);if(p.sgE<.01||p.fly)return;
   const u=p.grp.userData;u.up.position.y+=.06*p.sgE;u.up.scale.y*=1+.12*p.sgE;u.up.rotation.x-=.12*p.sgE})}
 
@@ -2366,8 +2416,8 @@ const CMP_CH=['D','Bm','G','A'],CMP_NM=['D','E','F♯','G','A','B','C♯'],CMP_R
 const cmpName=d=>{const m=((d%7)+7)%7;return CMP_NM[m]+(4+Math.floor(d/7)+(m===6?1:0))};
 let cmpOn=false,cmpBar=0,cmpSyl='la',cmpPlay=false,cmpOwn=false,cmpRec=false,cmpLoop=-1,cmpClr=0,recA=null,recT0=0;
 /* the building's own voice: bigger, rounder */
-function dmBld(n,t){const hz=dmHz(n.d),dur=n.len*DM_S*.95,rec=VOX['b_'+n.y];if(rec)dmSamp(rec,t,hz/rec.hz,dur,.5,0);else dmSynth(t,hz,dur,2,1,0,.24,n.y);DM.bs.push([t,t+dur])}
-const cmpPos=()=>DM.st-(DM.next-ac.currentTime)/DM_S;/* where the music is, in steps */
+function dmBld(n,t){const hz=dmHz(n.d),dur=n.len*DM_M*.95,rec=VOX['b_'+n.y];if(rec)dmSamp(rec,t,hz/rec.hz,dur,.5,0);else dmSynth(t,hz,dur,2,1,0,.24,n.y);DM.bs.push([t,t+dur,n.y])}
+const cmpPos=()=>(DM.st-(DM.next-ac.currentTime)/DM_S)/2;/* where the music is, in steps */
 /* accompaniment: each piece that drops in adds a part under the building's tune */
 const cmpCur=(st)=>{const s=st%64;return comp.notes.find(n=>n.s===s)};
 const ACC=[/* O pieces */[
@@ -2416,7 +2466,7 @@ cg.addEventListener('pointermove',e=>{if(!cmpDrag)return;const q=cmpCell(e);if(!
 ['pointerup','pointercancel'].forEach(ev=>cg.addEventListener(ev,()=>{cmpDrag=null}));
 /* hear a note in the building's voice; returns a function that lets go of it */
 function cmpTry(d,y,dur){if(!dmAC())return()=>{};dmBus();if(!DM.on&&!cmpPlay){const t=ac.currentTime;DM.master.gain.cancelScheduledValues(t);DM.master.gain.setValueAtTime(.5,t)}
- const t=ac.currentTime+.01,v=dmSynth(t,dmHz(d),dur||6,2,1,0,.24,y);DM.bs.push([t,t+(dur||6)]);const b=DM.bs[DM.bs.length-1];
+ const t=ac.currentTime+.01,v=dmSynth(t,dmHz(d),dur||6,2,1,0,.24,y);DM.bs.push([t,t+(dur||6),y]);const b=DM.bs[DM.bs.length-1];
  return()=>{const n=ac.currentTime;b[1]=n;try{v.env.gain.cancelScheduledValues(n);v.env.gain.setValueAtTime(v.env.gain.value,n);v.env.gain.linearRampToValueAtTime(0,n+.08);v.o.forEach(o=>o.stop(n+.12))}catch(e){}}}
 /* keys: play the building live; with ● Rec on, what you play is written into the tune on the beat */
 cmpEl.querySelectorAll('#cmpK button').forEach(b=>{let rel=null,p0=0;const d=+b.dataset.d;
@@ -2449,7 +2499,7 @@ function cmpFrame(){if(!cmpOn)return;if(cmpPlay&&ac){const b=((Math.floor(cmpPos
  if(recA){const s=Math.floor((performance.now()-recT0)/1000);$n('cmpAu').textContent='Stop recording · '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
  if(cmpPlay&&ac&&Math.floor(cmpPos()*2)%2===0)cmpSync()}
 
-$n('mnM').onclick=()=>{musMode=musMode==='track'?'diegetic':'track';try{localStorage.setItem('ttt_mus',musMode)}catch(e){}mnSync();
+$n('mnM').onclick=()=>{musMode=musMode==='track'?'diegetic':'track';try{localStorage.setItem('ttt_mus2',musMode)}catch(e){}mnSync();
  if(musMode==='diegetic'){clearInterval(rampT);bgm.pause();if(musicOn)dmStart()}else{dmStop();if(musicOn){try{bgm.playbackRate=1}catch(e){}bgm.play().catch(()=>{})}}};
 
 /* ---------- tutorial ---------- */
@@ -2473,16 +2523,16 @@ const tFill=(c,a)=>{tx.globalAlpha=Math.max(0,Math.min(1,a));tx.fillStyle=c;tx.f
 /* the sun, built like the one that clears lines */
 function tSun(par){const PL=SUNPAL[0],root=new THREE.Group(),ink=new THREE.MeshBasicMaterial({color:0x1d2a00}),cm=new THREE.MeshBasicMaterial({color:PL[2]}),
   core=new THREE.Mesh(new THREE.SphereGeometry(2.1,16,12),new THREE.MeshBasicMaterial({color:PL[0]})),wire=new THREE.Mesh(new THREE.IcosahedronGeometry(3.1,1),wm(new THREE.Color(TH[th].R)));root.add(core);root.add(wire);
- const eyes=[-1,1].map(sg=>{const e=new THREE.Mesh(new THREE.CircleGeometry(.065,10),ink);e.position.set(sg*.14,.16,2.1);root.add(e);const c2=new THREE.Mesh(new THREE.SphereGeometry(.1,8,6),cm);c2.position.set(sg*.27,-.03,2.06);root.add(c2);return e});
- const ns=new THREE.Mesh(new THREE.SphereGeometry(.035,8,6),ink);ns.position.set(0,.07,2.1);root.add(ns);
- const mo=new THREE.Mesh(new THREE.CircleGeometry(.05,10),ink);mo.position.set(0,-.04,2.12);root.add(mo);
- const sml=new THREE.Mesh(new THREE.TorusGeometry(.09,.014,6,14,PI),ink);sml.rotation.z=PI;sml.position.set(0,.045,2.12);root.add(sml);
+ const eyes=[-1,1].map(sg=>{const e=sunEye(sg);e.position.set(sg*.14,.16,2.11);root.add(e);const c2=new THREE.Mesh(new THREE.SphereGeometry(.1,8,6),cm);c2.position.set(sg*.27,-.03,2.06);root.add(c2);return e});
+ const ns=new THREE.Mesh(new THREE.SphereGeometry(.035,8,6),ink);ns.position.set(0,.065,2.1);ns.scale.setScalar(.8);root.add(ns);
+ const mo=new THREE.Mesh(new THREE.CircleGeometry(.05,10),ink);mo.position.set(0,-.11,2.12);root.add(mo);
+ const sml=new THREE.Mesh(new THREE.TorusGeometry(.09,.014,6,14,PI),ink);sml.rotation.z=PI;sml.position.set(0,-.02,2.12);root.add(sml);
  const s={root,wire,eyes,mo,sml,ew:1,eh:[1,1],m:1,sm:false,pop:1};sunFace(s);par.add(root);tSuns.push(s);return s}
 function sunFace(s){s.eyes.forEach((e,i)=>e.scale.set(s.ew,1.6*Math.max(.05,s.eh[i]),1));s.mo.scale.setScalar(Math.max(.01,s.m));s.mo.visible=!s.sm;s.sml.visible=s.sm}
 /* characters */
 function tMk(type,x,z,yaw,y){const grp=makePiece(type,false),bl=new THREE.Mesh(new THREE.CircleGeometry(.3,18),new THREE.MeshBasicMaterial({color:0,transparent:true,opacity:.13,depthWrite:false}));bl.rotation.x=-PI/2;bl.position.y=.01;tDyn.add(grp);tDyn.add(bl);
  const c={grp,bl,type,x,y:y||0,z,yaw,yt:yaw,tt:Math.random()*9,lean:0,arm:0,walk:0,fl:0,tum:0,sq:1,sz:1,on:true};tCh.push(c);tChStep(0);return c}
-function tEye(c,v){const m=c.grp.userData.all[3];m.map=eyesTex(c.type,v);m.needsUpdate=true}
+function tEye(c,v){const m=c.grp.userData.all[3];m.map=eyesTex(c.type,v,c.grp.userData.ev);m.needsUpdate=true}
 function tChStep(dt){tCh.forEach(c=>{if(!c.on)return;c.tt+=dt;const g=c.grp,u=g.userData,r=idle(g,c.tt,c.type)-az;
  let d=c.yt-c.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));c.yaw+=d*Math.min(1,dt*9);
  if(c.walk){const s=Math.sin(c.tt*13);u.feet[0].position.y=u.fy+Math.max(0,s)*.12;u.feet[1].position.y=u.fy+Math.max(0,-s)*.12;u.up.position.y+=Math.abs(s)*.05}
