@@ -138,7 +138,7 @@ body.tut #c{filter:none!important}
 <div id="cfb">✓</div>
 <div id="mnu"><div id="mnb"><h3>Menu</h3><button id="mnR">New game</button><button id="mnT">Tutorial</button><button id="mnM">Music: track</button><button id="mnK">Compose</button><button id="mnD">Dark mode: off</button><button id="mnC">Colors</button><button id="mnP">Camera roll</button><button id="mnF">Move confirm: off</button><button id="mnX">Close</button></div></div>
 <div id="cmf"></div><div id="cmr"><div id="cmh"><b>Camera roll</b><button id="cmS">📸 Snap now</button><button id="cmA"></button><button id="cmV"></button><button id="cmZ"></button></div><button id="cmX">✕</button><div id="cmg"></div><div id="cmv"><div id="cmvm"></div><div id="cmvb"><button id="cmvP">‹</button><button id="cmvK">☆ Keep</button><button id="cmvH">Share</button><button id="cmvD">Save</button><button id="cmvR">Delete</button><button id="cmvN">›</button><button id="cmvX">✕</button></div></div></div><div id="cs"><div id="cst"></div><div id="csp"><div class="row"><button id="csO" class="on">O</button><button id="csX">X</button></div><div class="row"><button id="csP" class="on">Primary</button><button id="csS">Secondary</button></div><label>Hue</label><input type="range" id="csH" min="0" max="360"><label>Saturation</label><input type="range" id="csA" min="0" max="100"><label>Brightness</label><input type="range" id="csL" min="10" max="100"><button id="csd">Done</button></div></div>
-<div id="ver">ver.0.42</div>
+<div id="ver">ver.0.43</div>
 <header><div id="st"></div><div id="sw"></div><button id="rs" aria-label="Restart">↻</button><button id="mu" aria-label="Music" aria-pressed="true">♪</button></header>
 <canvas id="c"></canvas>
 <canvas id="pan" width="440" height="340"></canvas>
@@ -1455,7 +1455,7 @@ function drawQR(c,u){const q=new QRC(-1,1);q.addData(u);q.make();const n=q.getMo
 function showQR(){drawQR(document.getElementById('qrc'),location.href.split('#')[0].split('?')[0]);document.getElementById('qro').classList.add('on')}
 document.getElementById('qro').addEventListener('click',()=>document.getElementById('qro').classList.remove('on'));
 /* ---------- online play (2 phones, PeerJS) ---------- */
-const BUILD='0.42',net={on:false,me:0,conn:null,peer:null,q:[],start:false,inn:false};
+const BUILD='0.43',net={on:false,me:0,conn:null,peer:null,q:[],start:false,inn:false};
 const $n=i=>document.getElementById(i),nSt=t=>{$n('nts').textContent=t||''};
 const snap=()=>g.join('')+'|'+mvd+'|'+turn+'|'+pieces.length+'|'+lockT+'|'+CH+'|'+FL+'|'+pieces.filter(p=>p.sh).length;
 const _pl=place,_df=doFlick,_dr=doRot,_rs=reset,_tc=toggleCpu,_pp=pickPiece;
@@ -1629,7 +1629,7 @@ function spark(pos,col,size,d,delay,base){const sp=new THREE.Sprite(new THREE.Sp
 const fe=[sm.children[0],sm.children[1]],fsm=sm.children[2],mouth=new THREE.Mesh(new THREE.CircleGeometry(.14,14),mWh);
 mouth.position.set(0,-.12,0);mouth.visible=false;mouth.renderOrder=2;sm.add(mouth);
 /* building face (ver.0.40): smaller features, the pieces' eyes, a mouth with shapes (smile, closed, open, wide, oo, blow with puffed cheeks) */
-fe.forEach(e=>e.visible=false);fsm.visible=false;nose.scale.setScalar(1.8);nose.position.set(0,.06,.05);mouth.position.y=-.34;
+fe.forEach(e=>e.visible=false);fsm.visible=false;nose.scale.setScalar(1.62);nose.position.set(0,.06,.05);mouth.position.y=-.34;
 const bfE=new THREE.Mesh(new THREE.PlaneGeometry(.92,.46),new THREE.MeshBasicMaterial({transparent:true,depthWrite:false}));bfE.position.set(0,.4,.02);bfE.renderOrder=3;bfE.visible=false;sm.add(bfE);
 const bfM=new THREE.Mesh(new THREE.PlaneGeometry(1.2,.6),new THREE.MeshBasicMaterial({transparent:true,depthWrite:false}));bfM.position.set(0,-.34,.02);bfM.renderOrder=3;bfM.visible=false;sm.add(bfM);
 const mthC={};
@@ -1927,7 +1927,7 @@ function doScore(){const ws=pend;pend=null;scoring=true;growReq=true;dmBig();con
   root.position.copy(A).addScaledVector(d,-4.1);if(Math.abs(d.y)>.95)root.up.set(0,0,-1);root.lookAt(root.position.clone().add(d));root.scale.setScalar(.001);
   const PL=SUNPAL[ri%SUNPAL.length],coreM=new THREE.MeshBasicMaterial({color:PL[0]}),ink=new THREE.MeshBasicMaterial({color:0x1d2a00}),cm=new THREE.MeshBasicMaterial({color:PL[2]});
   const core=new THREE.Mesh(new THREE.SphereGeometry(2.1,16,12),coreM),wire=new THREE.Mesh(new THREE.IcosahedronGeometry(3.1,1),wm(new THREE.Color(q.R)));root.add(core,wire);
-  const eyes=[];[-1,1].forEach(sg=>{const e=sunEye(sg);e.position.set(sg*.14,.16,2.11);e.scale.y=1.6;root.add(e);eyes.push(e);
+  const eyes=[];[-1,1].forEach(sg=>{const e=sunEye(sg);e.position.set(sg*.09,.16,2.11);e.scale.y=1.6;root.add(e);eyes.push(e);
    const c2=new THREE.Mesh(new THREE.SphereGeometry(.1,8,6),cm);c2.position.set(sg*.27,-.03,2.06);c2.userData.sg=sg;root.add(c2);ch.push(c2)});
   const ns=new THREE.Mesh(new THREE.SphereGeometry(.035,8,6),ink);ns.position.set(0,.065,2.1);ns.scale.setScalar(.8);root.add(ns);
   const mo=new THREE.Mesh(new THREE.CircleGeometry(.05,10),ink);mo.position.set(0,-.11,2.115);root.add(mo);
@@ -2593,7 +2593,7 @@ const tFill=(c,a)=>{tx.globalAlpha=Math.max(0,Math.min(1,a));tx.fillStyle=c;tx.f
 /* the sun, built like the one that clears lines */
 function tSun(par){const PL=SUNPAL[0],root=new THREE.Group(),ink=new THREE.MeshBasicMaterial({color:0x1d2a00}),cm=new THREE.MeshBasicMaterial({color:PL[2]}),
   core=new THREE.Mesh(new THREE.SphereGeometry(2.1,16,12),new THREE.MeshBasicMaterial({color:PL[0]})),wire=new THREE.Mesh(new THREE.IcosahedronGeometry(3.1,1),wm(new THREE.Color(TH[th].R)));root.add(core);root.add(wire);
- const eyes=[-1,1].map(sg=>{const e=sunEye(sg);e.position.set(sg*.14,.16,2.11);root.add(e);const c2=new THREE.Mesh(new THREE.SphereGeometry(.1,8,6),cm);c2.position.set(sg*.27,-.03,2.06);root.add(c2);return e});
+ const eyes=[-1,1].map(sg=>{const e=sunEye(sg);e.position.set(sg*.09,.16,2.11);root.add(e);const c2=new THREE.Mesh(new THREE.SphereGeometry(.1,8,6),cm);c2.position.set(sg*.27,-.03,2.06);root.add(c2);return e});
  const ns=new THREE.Mesh(new THREE.SphereGeometry(.035,8,6),ink);ns.position.set(0,.065,2.1);ns.scale.setScalar(.8);root.add(ns);
  const mo=new THREE.Mesh(new THREE.CircleGeometry(.05,10),ink);mo.position.set(0,-.11,2.12);root.add(mo);
  const sml=new THREE.Mesh(new THREE.TorusGeometry(.09,.014,6,14,PI),ink);sml.rotation.z=PI;sml.position.set(0,-.02,2.12);root.add(sml);
