@@ -138,7 +138,7 @@ body.tut #c{filter:none!important}
 <div id="cfb">✓</div>
 <div id="mnu"><div id="mnb"><h3>Menu</h3><button id="mnR">New game</button><button id="mnT">Tutorial</button><button id="mnM">Music: track</button><button id="mnK">Compose</button><button id="mnD">Dark mode: off</button><button id="mnC">Colors</button><button id="mnP">Camera roll</button><button id="mnF">Move confirm: off</button><button id="mnX">Close</button></div></div>
 <div id="cmf"></div><div id="cmr"><div id="cmh"><b>Camera roll</b><button id="cmS">📸 Snap now</button><button id="cmA"></button><button id="cmV"></button><button id="cmZ"></button></div><button id="cmX">✕</button><div id="cmg"></div><div id="cmv"><div id="cmvm"></div><div id="cmvb"><button id="cmvP">‹</button><button id="cmvK">☆ Keep</button><button id="cmvH">Share</button><button id="cmvD">Save</button><button id="cmvR">Delete</button><button id="cmvN">›</button><button id="cmvX">✕</button></div></div></div><div id="cs"><div id="cst"></div><div id="csp"><div class="row"><button id="csO" class="on">O</button><button id="csX">X</button></div><div class="row"><button id="csP" class="on">Primary</button><button id="csS">Secondary</button></div><label>Hue</label><input type="range" id="csH" min="0" max="360"><label>Saturation</label><input type="range" id="csA" min="0" max="100"><label>Brightness</label><input type="range" id="csL" min="10" max="100"><button id="csd">Done</button></div></div>
-<div id="ver">ver.0.43</div>
+<div id="ver">ver.0.44</div>
 <header><div id="st"></div><div id="sw"></div><button id="rs" aria-label="Restart">↻</button><button id="mu" aria-label="Music" aria-pressed="true">♪</button></header>
 <canvas id="c"></canvas>
 <canvas id="pan" width="440" height="340"></canvas>
@@ -1455,7 +1455,7 @@ function drawQR(c,u){const q=new QRC(-1,1);q.addData(u);q.make();const n=q.getMo
 function showQR(){drawQR(document.getElementById('qrc'),location.href.split('#')[0].split('?')[0]);document.getElementById('qro').classList.add('on')}
 document.getElementById('qro').addEventListener('click',()=>document.getElementById('qro').classList.remove('on'));
 /* ---------- online play (2 phones, PeerJS) ---------- */
-const BUILD='0.43',net={on:false,me:0,conn:null,peer:null,q:[],start:false,inn:false};
+const BUILD='0.44',net={on:false,me:0,conn:null,peer:null,q:[],start:false,inn:false};
 const $n=i=>document.getElementById(i),nSt=t=>{$n('nts').textContent=t||''};
 const snap=()=>g.join('')+'|'+mvd+'|'+turn+'|'+pieces.length+'|'+lockT+'|'+CH+'|'+FL+'|'+pieces.filter(p=>p.sh).length;
 const _pl=place,_df=doFlick,_dr=doRot,_rs=reset,_tc=toggleCpu,_pp=pickPiece;
@@ -1918,7 +1918,23 @@ function bonusPop(txt,pos){const c=document.createElement('canvas');c.width=512;
  const tx=new THREE.CanvasTexture(c),sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,transparent:true,depthTest:false}));sp.renderOrder=12;sp.position.copy(pos);sp.scale.set(.001,.001,1);scene.add(sp);
  fx.push({t0:performance.now()+250,d:1500,upd(k){const e=eob(Math.min(1,k*3.5)),w=3.8*e;sp.scale.set(Math.max(.001,w),Math.max(.001,w*.3125),1);sp.position.set(pos.x,pos.y+k*1.2,pos.z);sp.material.opacity=k<.75?1:1-(k-.75)/.25},kill(){scene.remove(sp);tx.dispose&&tx.dispose()}})}
 const SUNPAL=[[0xb4ff00,0xeaff5e,0xe3ff6a],[0xff8a1a,0xffc266,0xffd9a0],[0xff4fd8,0xffa6ec,0xffc8f2],[0x28d8ff,0x8aeaff,0xbff4ff],[0x9a6bff,0xc8b0ff,0xdccfff]];
-function doScore(){const ws=pend;pend=null;scoring=true;growReq=true;dmBig();const t0=scoreT0=performance.now(),q=TH[th],cells=new Set(),D=3500;
+/* after the beam: the sun smiles and flies off, sometimes looping the building once first, leaving stars */
+function sunFly(r,t){const FS=2950,OR=950,FO=750,cl=v=>Math.min(1,Math.max(0,v));if(t<FS)return 1;
+ if(!r.f0){r.f0={p:r.root.position.clone(),q:r.root.quaternion.clone()};r.root.up.set(0,1,0);const p=r.f0.p;r.f0.rad=Math.max(5,Math.hypot(p.x,p.z));r.f0.a=Math.atan2(p.z,p.x);r.f0.r0=Math.hypot(p.x,p.z)}
+ const f=r.f0,ot=r.orb?OR:0,lt=t-FS;let P=new THREE.Vector3(),sc=1,dir;
+ if(lt<ot){const k=lt/ot,e=k<.5?2*k*k:1-2*(1-k)**2,a=f.a+r.od*PI*2*e,rr=f.r0+(f.rad-f.r0)*Math.min(1,Math.sin(k*PI)*2+ (k>.5?1:0));
+  P.set(Math.cos(a)*rr,f.p.y+.6*Math.sin(k*PI*2),Math.sin(a)*rr);sc=1-.4*Math.sin(Math.min(1,k*2)*PI/2)}
+ else{const k=cl((lt-ot)/FO),e=k*k*(1.6-.6*k);if(!f.v){const a=f.a+(r.orb?r.od*PI*2:0),P0=r.orb?new THREE.Vector3(Math.cos(a)*f.rad,f.p.y,Math.sin(a)*f.rad):f.p.clone();f.p1=P0;
+   const out=new THREE.Vector3(P0.x,0,P0.z).normalize(),tg=r.orb?new THREE.Vector3(-Math.sin(a)*r.od,0,Math.cos(a)*r.od):new THREE.Vector3();f.v=out.multiplyScalar(r.orb?.5:1).add(tg).add(new THREE.Vector3(0,1.1,0)).normalize()}
+  P.copy(f.p1).addScaledVector(f.v,30*e);sc=(r.orb?.6:1)*(1-.85*k)}
+ r.root.position.copy(P);
+ const toC=new THREE.Vector3(Math.sin(az)*Math.cos(el),Math.sin(el),Math.cos(az)*Math.cos(el)),M=new THREE.Matrix4().lookAt(new THREE.Vector3(),toC,new THREE.Vector3(0,1,0)),qc=new THREE.Quaternion().setFromRotationMatrix(M);
+ /* Matrix4.lookAt points -z at the target; flip so the face (+z) looks at the camera */
+ qc.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),PI));
+ r.root.quaternion.copy(f.q).slerp(qc,Math.min(1,lt/220));r.root.rotation.z+=Math.sin(lt/90)*.12*(lt<ot?1:.4);
+ if(Math.random()<.85){const s2=Math.max(.3,sc)*1.4,P2=P.clone().add(new THREE.Vector3((Math.random()-.5)*s2,(Math.random()-.5)*s2,(Math.random()-.5)*s2));spark(P2,Math.random()<.5?r.k1:r.k2,.5+Math.random()*.5,650+Math.random()*350,0)}
+ return Math.max(.001,sc)}
+function doScore(){const ws=pend;pend=null;scoring=true;growReq=true;dmBig();const t0=scoreT0=performance.now(),q=TH[th],cells=new Set();let D=3500;
  ws.forEach(L=>L.forEach(c=>cells.add(c)));
  const wp=c=>new THREE.Vector3((c%3)-1,B+T+(c/9|0)*SY+.8,((c/3|0)%3)-1),toCam=new THREE.Vector3(Math.sin(az)*Math.cos(el),Math.sin(el),Math.cos(az)*Math.cos(el)),
   wnr=pieces.filter(p=>cells.has(p.a)),owners=ws.map(L=>g[L[0]]-1);wnr.forEach(p=>{p.sc=true});const pp=wnr.length?wnr[Math.random()*wnr.length|0].type:-1;
@@ -1927,7 +1943,8 @@ function doScore(){const ws=pend;pend=null;scoring=true;growReq=true;dmBig();con
   root.position.copy(A).addScaledVector(d,-4.1);if(Math.abs(d.y)>.95)root.up.set(0,0,-1);root.lookAt(root.position.clone().add(d));root.scale.setScalar(.001);
   const PL=SUNPAL[ri%SUNPAL.length],coreM=new THREE.MeshBasicMaterial({color:PL[0]}),ink=new THREE.MeshBasicMaterial({color:0x1d2a00}),cm=new THREE.MeshBasicMaterial({color:PL[2]});
   const core=new THREE.Mesh(new THREE.SphereGeometry(2.1,16,12),coreM),wire=new THREE.Mesh(new THREE.IcosahedronGeometry(3.1,1),wm(new THREE.Color(q.R)));root.add(core,wire);
-  const eyes=[];[-1,1].forEach(sg=>{const e=sunEye(sg);e.position.set(sg*.09,.16,2.11);e.scale.y=1.6;root.add(e);eyes.push(e);
+  const eyes=[];[-1,1].forEach(sg=>{const e=sunEye(sg);e.position.set(sg*.09,.16,2.11);root.add(e);eyes.push(e);
+   const st=new THREE.Mesh(new THREE.PlaneGeometry(.12,.12),new THREE.MeshBasicMaterial({map:eyeStarTex(),transparent:true,opacity:0,depthWrite:false}));st.position.z=.004;st.renderOrder=4;e.add(st);e.userData.st=st;
    const c2=new THREE.Mesh(new THREE.SphereGeometry(.1,8,6),cm);c2.position.set(sg*.27,-.03,2.06);c2.userData.sg=sg;root.add(c2);ch.push(c2)});
   const ns=new THREE.Mesh(new THREE.SphereGeometry(.035,8,6),ink);ns.position.set(0,.065,2.1);ns.scale.setScalar(.8);root.add(ns);
   const mo=new THREE.Mesh(new THREE.CircleGeometry(.05,10),ink);mo.position.set(0,-.11,2.115);root.add(mo);
@@ -1935,8 +1952,8 @@ function doScore(){const ws=pend;pend=null;scoring=true;growReq=true;dmBig();con
   const L2=70,bm=new THREE.Group();bm.position.z=2.1;bm.scale.z=.001;root.add(bm);
   [[.5,.2],[.22,.5]].forEach(([r,o])=>{const geo=new THREE.CylinderGeometry(r,r,L2,14,1,true);geo.translate(0,L2/2,0);geo.rotateX(PI/2);
    const m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:0xffd54a,transparent:true,opacity:o,depthWrite:false,side:THREE.DoubleSide}));m.renderOrder=4;m.userData.o=o;bm.add(m)});
-  scene.add(root);return{root,bm,core,wire,coreM,ch,mouth,A,E,d,eyes,ns,mo,sml,len,k1:new THREE.Color(PL[0]),k2:new THREE.Color(PL[1]),fin:{kind:Math.random()<.5?'blink':'wink',side:Math.random()<.5?0:1}}});
- sunRigs=rigs;let boom=false;const L2b=70,cl=v=>Math.min(1,Math.max(0,v)),
+  scene.add(root);return{root,bm,core,wire,coreM,ch,mouth,A,E,d,eyes,ns,mo,sml,len,k1:new THREE.Color(PL[0]),k2:new THREE.Color(PL[1]),fin:{kind:'blink',side:0},orb:Math.random()<.5,od:Math.random()<.5?1:-1}});
+ sunRigs=rigs;const FS=2950,OR=950,FO=750;D=FS+(rigs.some(r=>r.orb)?OR:0)+FO;let boom=false;const L2b=70,cl=v=>Math.min(1,Math.max(0,v)),
   segD=(P,A,E)=>{const ab=E.clone().sub(A),u=Math.max(0,Math.min(1,P.clone().sub(A).dot(ab)/ab.dot(ab))),Q=A.clone().addScaledVector(ab,u);return{d:P.distanceTo(Q),Q,u}},
   near=[];pieces.forEach(p=>{if(cells.has(p.a)||p.fly||p.push||!p.done)return;const P=new THREE.Vector3(p.x,p.Y+.8,p.z);let b=null;rigs.forEach(r=>{const h=segD(P,r.A,r.E);if(!b||h.d<b.d)b=h});
    if(b&&b.d<1.5){const ax=P.x-b.Q.x,zz=P.z-b.Q.z,l=Math.hypot(ax,zz)||1;near.push({p,ax:ax/l,az:zz/l,u:b.u})}});
@@ -1962,14 +1979,15 @@ function doScore(){const ws=pend;pend=null;scoring=true;growReq=true;dmBig();con
    scene.remove(p.grp);p.hole&&scene.remove(p.hole)});
   cells.forEach(c=>{g[c]=0});pieces=pieces.filter(p=>!p.sc)};
  fx.push({t0,d:D,upd(k){const t=k*D;
-  rigs.forEach(r=>{const fade=t<3000?1:Math.max(0,1-(t-3000)/500);r.root.scale.setScalar(Math.max(.001,eob(Math.min(1,t/350))*fade));
+  rigs.forEach(r=>{r.root.scale.setScalar(Math.max(.001,eob(Math.min(1,t/350))*sunFly(r,t)));
    const m=eo(cl((t-700)/250))*(1-eo(cl((t-2050)/400))),hit=r.len+3,
-    intro=1-eo(cl((t-350)/250)),shA=Math.max(intro,Math.min(1,m*2.5)),fK=r.fin.kind,fE=fK==='blink'?2750:2900,
-    bl=cl((t-2550)/60)*(1-cl((t-fE)/60)),smile=t>2500&&t<2950;
+    intro=1-eo(cl((t-350)/250)),shA=intro,fK=r.fin.kind,fE=fK==='blink'?2750:2900,
+    bl=cl((t-2550)/60)*(1-cl((t-fE)/60)),smile=t>2500;
    let head=t<950?0:t<1250?hit*eo((t-950)/300):hit+(L2b-hit)*ei(cl((t-1250)/300)),u=t<1850?0:L2b*ei(cl((t-1850)/450));
    r.bm.position.z=2.1+u;r.bm.scale.z=Math.max(.001,(Math.min(head,L2b)-u)/L2b);
    r.mo.scale.setScalar(1+9*m);r.mo.visible=!smile;r.sml.visible=smile;r.ns.position.y=.07+.45*m;
-   r.eyes.forEach((e,i)=>{const sh=Math.max(shA,(fK==='blink'||r.fin.side===i)?bl:0);e.position.y=.16+.43*m;e.scale.set(1+.5*sh,1.6*(1-sh)+.14*sh,1)});
+   r.eyes.forEach((e,i)=>{const sh=Math.max(shA,(fK==='blink'||r.fin.side===i)?bl:0),wd=1+.6*m,sg=i?1:-1;e.position.y=.16+.43*m;e.position.x=sg*(.09+.075*m);e.scale.set(wd*(1+.35*sh),wd*(1-sh)+.1*sh,1);
+    const st=e.userData.st;st.material.opacity=Math.min(1,m*1.6)*(1-sh);st.rotation.z=sg*t/110;st.scale.setScalar(.85+.12*Math.sin(t/70))});
    r.ch.forEach(c=>{c.position.x=c.userData.sg*(.27+.19*m);c.position.y=-.03+.36*m});
    r.coreM.color.copy(r.k1).lerp(r.k2,.5+.5*Math.sin(t/80));r.core.scale.setScalar(1+.1*Math.sin(t/80));r.ch.forEach(c=>c.scale.setScalar(1+.22*Math.sin(t/55)));r.wire.rotation.y=t/700;
    r.bm.children.forEach(m=>m.material.opacity=m.userData.o*(.8+.2*Math.sin(t/60)));
@@ -2077,8 +2095,9 @@ function eyesTex(type,ang,ev){ev=ev|0;const cls=ang==='c',key=(DARK?'d':'')+type
   if(ang){const sg=i?-1:1;x.lineWidth=16;x.beginPath();x.moveTo(cx-sg*54,h/2-ry-6);x.lineTo(cx+sg*46,h/2-ry*.25);x.stroke();x.lineWidth=9}});
  if(DARK){const id=x.getImageData(0,0,256,h),d=id.data;for(let i=0;i<d.length;i+=4){d[i]=255-d[i];d[i+1]=255-d[i+1];d[i+2]=255-d[i+2]}x.putImageData(id,0,0)}return eyeC[key]=new THREE.CanvasTexture(c)}
 /* one eye, for the sun: same style as the pieces' eyes, pupil looking inward */
-const oneEyeC={};function oneEyeTex(sg){if(oneEyeC[sg])return oneEyeC[sg];const c=document.createElement('canvas');c.width=128;c.height=128;const x=c.getContext('2d');x.lineWidth=10;x.strokeStyle='#000';x.fillStyle='#fff';x.beginPath();x.ellipse(64,64,50,58,0,0,7);x.fill();x.stroke();x.fillStyle='#000';x.beginPath();x.arc(64-sg*14,70,22,0,7);x.fill();return oneEyeC[sg]=new THREE.CanvasTexture(c)}
-function sunEye(sg){const m=new THREE.Mesh(new THREE.PlaneGeometry(.15,.11),new THREE.MeshBasicMaterial({map:oneEyeTex(sg),transparent:true,depthWrite:false}));m.renderOrder=3;return m}
+const oneEyeC={};function oneEyeTex(sg){if(oneEyeC[sg])return oneEyeC[sg];const c=document.createElement('canvas');c.width=128;c.height=128;const x=c.getContext('2d');x.lineWidth=10;x.strokeStyle='#000';x.fillStyle='#fff';x.beginPath();x.arc(64,64,54,0,7);x.fill();x.stroke();x.fillStyle='#000';x.beginPath();x.arc(64-sg*14,68,22,0,7);x.fill();return oneEyeC[sg]=new THREE.CanvasTexture(c)}
+function eyeStarTex(){if(eyeStarTex.t)return eyeStarTex.t;const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');x.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i&1?22:56;x.lineTo(64+r*Math.cos(a),64+r*Math.sin(a))}x.closePath();x.lineJoin='round';x.lineWidth=10;x.strokeStyle='#000';x.stroke();x.fillStyle='#ffd54a';x.fill();return eyeStarTex.t=new THREE.CanvasTexture(c)}
+function sunEye(sg){const m=new THREE.Mesh(new THREE.PlaneGeometry(.15,.15),new THREE.MeshBasicMaterial({map:oneEyeTex(sg),transparent:true,depthWrite:false}));m.renderOrder=3;return m}
 function setDark(on){DARK=on;if(on)document.documentElement.setAttribute('data-theme','dark');else document.documentElement.removeAttribute('data-theme');
  [...ghosts.map((x,i)=>({grp:x,type:i})),...pieces].forEach(p=>{const m=p.grp.userData.all&&p.grp.userData.all[3];if(m&&m.map){m.map=eyesTex(p.type,0,p.grp.userData.ev);m.needsUpdate=true}})}
 function limbG(a,b,r,mat,par,ol,endM,endS){const g=new THREE.Group();g.position.set(...a);par.add(g);const v=new THREE.Vector3(b[0]-a[0],b[1]-a[1],b[2]-a[2]),len=v.length();
@@ -2598,7 +2617,7 @@ function tSun(par){const PL=SUNPAL[0],root=new THREE.Group(),ink=new THREE.MeshB
  const mo=new THREE.Mesh(new THREE.CircleGeometry(.05,10),ink);mo.position.set(0,-.11,2.12);root.add(mo);
  const sml=new THREE.Mesh(new THREE.TorusGeometry(.09,.014,6,14,PI),ink);sml.rotation.z=PI;sml.position.set(0,-.02,2.12);root.add(sml);
  const s={root,wire,eyes,mo,sml,ew:1,eh:[1,1],m:1,sm:false,pop:1};sunFace(s);par.add(root);tSuns.push(s);return s}
-function sunFace(s){s.eyes.forEach((e,i)=>e.scale.set(s.ew,1.6*Math.max(.05,s.eh[i]),1));s.mo.scale.setScalar(Math.max(.01,s.m));s.mo.visible=!s.sm;s.sml.visible=s.sm}
+function sunFace(s){s.eyes.forEach((e,i)=>e.scale.set(s.ew,Math.max(.05,s.eh[i]),1));s.mo.scale.setScalar(Math.max(.01,s.m));s.mo.visible=!s.sm;s.sml.visible=s.sm}
 /* characters */
 function tMk(type,x,z,yaw,y){const grp=makePiece(type,false),bl=new THREE.Mesh(new THREE.CircleGeometry(.3,18),new THREE.MeshBasicMaterial({color:0,transparent:true,opacity:.13,depthWrite:false}));bl.rotation.x=-PI/2;bl.position.y=.01;tDyn.add(grp);tDyn.add(bl);
  const c={grp,bl,type,x,y:y||0,z,yaw,yt:yaw,tt:Math.random()*9,lean:0,arm:0,walk:0,fl:0,tum:0,sq:1,sz:1,on:true};tCh.push(c);tChStep(0);return c}
