@@ -136,9 +136,9 @@ body.tut #c{filter:none!important}
 <div id="nto"><div id="ntb"><button id="ntx">✕</button><h3>Play a friend</h3><div id="ntm"><button id="nth">Host a game</button><button id="ntj">Join a game</button></div><div id="nthv" style="display:none"><div class="code" id="ntcode"></div><canvas id="ntc"></canvas><small>Your friend scans this, or types the code under Join.</small></div><div id="ntjv" style="display:none"><input id="ntin" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="CODE"><br><button id="ntgo">Join</button></div><div id="nts"></div><button id="ntlv" style="display:none">Leave game</button></div></div>
 <div id="nchip"></div>
 <div id="cfb">✓</div>
-<div id="mnu"><div id="mnb"><h3>Menu</h3><button id="mnR">New game</button><button id="mnT">Tutorial</button><button id="mnM">Music: track</button><button id="mnK">Compose</button><button id="mnD">Dark mode: off</button><button id="mnC">Colors</button><button id="mnP">Camera roll</button><button id="mnF">Move confirm: off</button><button id="mnX">Close</button></div></div>
+<div id="mnu"><div id="mnb"><h3>Menu</h3><button id="mnR">New game</button><button id="mnT">Tutorial</button><button id="mnM">Music: track</button><button id="mnK">Compose</button><button id="mnD">Dark mode: off</button><button id="mnC">Colors</button><button id="mnP">Camera roll</button><button id="mnF">Move confirm: off</button><button id="mnN">Mode: classic</button><button id="mnX">Close</button></div></div>
 <div id="cmf"></div><div id="cmr"><div id="cmh"><b>Camera roll</b><button id="cmS">📸 Snap now</button><button id="cmA"></button><button id="cmV"></button><button id="cmZ"></button></div><button id="cmX">✕</button><div id="cmg"></div><div id="cmv"><div id="cmvm"></div><div id="cmvb"><button id="cmvP">‹</button><button id="cmvK">☆ Keep</button><button id="cmvH">Share</button><button id="cmvD">Save</button><button id="cmvR">Delete</button><button id="cmvN">›</button><button id="cmvX">✕</button></div></div></div><div id="cs"><div id="cst"></div><div id="csp"><div class="row"><button id="csO" class="on">O</button><button id="csX">X</button></div><div class="row"><button id="csP" class="on">Primary</button><button id="csS">Secondary</button></div><label>Hue</label><input type="range" id="csH" min="0" max="360"><label>Saturation</label><input type="range" id="csA" min="0" max="100"><label>Brightness</label><input type="range" id="csL" min="10" max="100"><button id="csd">Done</button></div></div>
-<div id="ver">ver.0.44</div>
+<div id="ver">ver.0.45</div>
 <header><div id="st"></div><div id="sw"></div><button id="rs" aria-label="Restart">↻</button><button id="mu" aria-label="Music" aria-pressed="true">♪</button></header>
 <canvas id="c"></canvas>
 <canvas id="pan" width="440" height="340"></canvas>
@@ -1455,7 +1455,7 @@ function drawQR(c,u){const q=new QRC(-1,1);q.addData(u);q.make();const n=q.getMo
 function showQR(){drawQR(document.getElementById('qrc'),location.href.split('#')[0].split('?')[0]);document.getElementById('qro').classList.add('on')}
 document.getElementById('qro').addEventListener('click',()=>document.getElementById('qro').classList.remove('on'));
 /* ---------- online play (2 phones, PeerJS) ---------- */
-const BUILD='0.44',net={on:false,me:0,conn:null,peer:null,q:[],start:false,inn:false};
+const BUILD='0.45',net={on:false,me:0,conn:null,peer:null,q:[],start:false,inn:false};
 const $n=i=>document.getElementById(i),nSt=t=>{$n('nts').textContent=t||''};
 const snap=()=>g.join('')+'|'+mvd+'|'+turn+'|'+pieces.length+'|'+lockT+'|'+CH+'|'+FL+'|'+pieces.filter(p=>p.sh).length;
 const _pl=place,_df=doFlick,_dr=doRot,_rs=reset,_tc=toggleCpu,_pp=pickPiece;
@@ -1479,6 +1479,7 @@ function netApply(m){const now=performance.now();
  try{if(m.t==='p'){setA(m.a);_pl()}
   else if(m.t==='f'){const q=pieces.find(q=>q.a===m.a&&q.done&&!q.fly);if(q)_df(q,m.d)}
   else if(m.t==='r'){_dr(m.k,m.d)}
+  else if(m.t==='c'){const q=pieces.find(q=>q.a===m.a&&q.done&&!q.fly);if(q)_summon(q)}
   else if(m.t==='s'||m.t==='h'){const q=pieces.find(q=>q.a===m.a&&q.done&&!q.fly);if(q)(m.t==='s'?_slam:_shield)(q)}}
  finally{net.inn=false}
  return snap()!==s0}
@@ -1530,12 +1531,13 @@ $n('cfb').addEventListener('click',e=>{e.stopPropagation();cfConfirm()});
 ['touchstart','mousedown'].forEach(ev=>addEventListener(ev,e=>{if(!cfPend)return;if(e.target.closest&&e.target.closest('#cfb'))return;e.stopImmediatePropagation();if(ev==='touchstart')cfSkip=true;cfBlock=performance.now()+700;cfUndo()},true));
 ['mousedown','mouseup','click'].forEach(ev=>addEventListener(ev,e=>{if(performance.now()<cfBlock&&!(e.target.closest&&e.target.closest('#cfb'))){e.stopImmediatePropagation();e.preventDefault()}},true));
 /* ---------- menu ---------- */
-function mnSync(){$n('mnD').textContent='Dark mode: '+(DARK?'on':'off');$n('mnF').textContent='Move confirm: '+(cfOn?'on':'off');$n('mnM').textContent='Music: '+(musMode==='diegetic'?'jungle':'track')}
+function mnSync(){$n('mnD').textContent='Dark mode: '+(DARK?'on':'off');$n('mnF').textContent='Move confirm: '+(cfOn?'on':'off');$n('mnM').textContent='Music: '+(musMode==='diegetic'?'jungle':'track');$n('mnN').textContent='Mode: '+(cnOn?'connected':'classic')}
 function openMenu(){mnSync();$n('mnu').classList.add('on')}
 const closeMn=()=>$n('mnu').classList.remove('on');
 $n('mnX').onclick=closeMn;$n('mnu').addEventListener('click',e=>{if(e.target===$n('mnu'))closeMn()});
 $n('mnR').onclick=()=>{closeMn();reset()};
 $n('mnD').onclick=()=>{setDark(!DARK);mnSync()};
+$n('mnN').onclick=()=>{cnOn=!cnOn;cnHint=false;try{localStorage.setItem('ttt_cn',cnOn?'1':'0')}catch(e){}if(!cnOn&&!scoring&&!pend)scoreCheck();mnSync()};
 $n('mnF').onclick=()=>{cfOn=!cfOn;try{localStorage.setItem('ttt_cf',cfOn?'1':'0')}catch(e){}mnSync()};
 $n('mnC').onclick=()=>{closeMn();openCS()};
 /* ---------- color screen ---------- */
@@ -1712,7 +1714,7 @@ function applyPlan(G,mv){const G2=G.slice(),v=mv.map(m=>G[m[0]]);mv.forEach(m=>{
 const winL=G=>LINES.filter(L=>G[L[0]]&&G[L[0]]==G[L[1]]&&G[L[1]]==G[L[2]]);
 const eo=k=>1-(1-k)**3,ei=k=>k*k,eob=k=>k<1?1+2.4*(k-1)**3+1.4*(k-1)**2:1,wr=a=>((a+PI)%(PI*2)+PI*2)%(PI*2)-PI,la=(a,b,t)=>a+wr(b-a)*t;
 function dustAt(x,y,z){for(let n=0;n<4;n++)dust(new THREE.Vector3(x+(Math.random()-.5)*.6,y+.1,z+(Math.random()-.5)*.6),n*40,.5)}
-function scoreCheck(){const ws=winL(g);if(ws.length)pend=ws.map(L=>L.slice())}
+function scoreCheck(){if(cnOn)return;const ws=winL(g);if(ws.length)pend=ws.map(L=>L.slice())}
 function doFlick(p,dir){const now=performance.now();
  if(over||now<lockT||intro<2||!p.done||p.fly||p.push||p.sc||pend||scoring||p.type!==turn||(aiTurn()&&!aiNow)||(mvd&&g.some(v=>!v)))return;
  const mv=planMove(g,p.a,dir);if(!mv.length)return;
@@ -1796,6 +1798,7 @@ function aiPick(G,me,moves){const op=3-me,cands=simTurn(G,me,moves,false);if(!ca
   c.f=c.sc+(worst<1e8?worst:0)+Math.random()*1.5});
  top.sort((x,y)=>y.f-x.f);return top[0]}
 function aiMove(){const me=turn+1,pm={};pieces.forEach(q=>{if(!q.fly&&q.done&&!q.sc)pm[q.a]=q});
+ if(aiSummon())return;
  if(aiPower(me,pm))return;
  const c=aiPick(g,me,(mvd||!pwOK())?[null]:[null].concat(genMoves(g,me,pm)));if(!c)return;aiNow=true;
  try{if(c.M){c.M.k==='f'?doFlick(pm[c.M.a],c.M.d):doRot(c.M.kk,c.M.dr);if(!mvd){const pl=aiPick(g,me,[null]);if(pl&&pl.a>=0){setA(pl.a);place()}}}
@@ -2196,7 +2199,7 @@ function frame(now){if(intro===0)placeVer();netPump();requestAnimationFrame(fram
  if(mn)posMenu();
  stars.forEach(sp=>{const u=sp.userData,t=(now-u.t0)/1000,e=eob(Math.min(1,t/.5));sp.position.set(u.u*(fw/2)/camZ+Math.sin(now/1700+u.ph)*.12,u.v*(fh/2)/camZ+Math.cos(now/1300+u.ph)*.12,-60);sp.scale.setScalar(u.sz*e*(1+.12*Math.sin(now/400+u.ph))/camZ);sp.material.rotation=Math.sin(now/2000+u.ph)*.3;sp.material.color.set(TH[th].R)});
  for(let i=fx.length-1;i>=0;i--){const f=fx[i],k=(now-f.t0)/f.d;if(k>=1){f.kill();fx.splice(i,1)}else if(k>=0)f.upd(k)}
- dmFrame(dt);focStep(dt,now);cmpFrame();towerStep();bfStep(now);if(csOn){csStep(now);rend.render(scene2,cam2)}else{rend.render(scene,cam);cmStep(rn)}
+ dmFrame(dt);focStep(dt,now);cmpFrame();towerStep();bfStep(now);cnStep(now);if(csOn){csStep(now);rend.render(scene2,cam2)}else{rend.render(scene,cam);cmStep(rn)}
  let s;if(!over)s=`<b>${turn?'X':'O'}’s turn</b><small>hold a panel, let go to place</small>`;
  else if(!fin)s=last;else s=`<b>${win?(g[win[0]]==1?'O':'X')+' wins!':'Draw'}</b><small>tap ↻ to play again</small>`;
  if(s!==last){last=s;st.innerHTML=s}}
@@ -2237,14 +2240,50 @@ function _slam(q){if(!pwGuard(q)||q.type===turn)return false;if(!pwOK()){nope();
  lockT=now+900;setA(null);scoreCheck();return true}
 function slamA(q){act(()=>_slam(q),{t:'s',a:q.a},()=>q.a)}
 function shieldA(q){act(()=>_shield(q),{t:'h',a:q.a},()=>q.a)}
+/* ---------- Connected mode (ver.0.45): a finished line doesn't clear itself. Its characters hold hands (arms stretch across floors),
+   and the owner taps any of them on their turn to call the sun on everything joined to it. Wait for a bigger chain and risk it being broken. ---------- */
+let cnOn=false;try{cnOn=localStorage.getItem('ttt_cn')==='1'}catch(e){}
+const cnLinks=new Map(),cnCyl=(()=>{const g=new THREE.CylinderGeometry(1,1,1,8,1,true);g.translate(0,.5,0);return g})(),cnInk=new THREE.MeshBasicMaterial({color:0x111111,side:THREE.BackSide}),cnSph=new THREE.SphereGeometry(1,12,8);
+let cnHint=false;
+const cnLines=who=>winL(g).filter(L=>!who||g[L[0]]===who);
+function cnGroup(a){const who=g[a];if(!who)return[];const all=cnLines(who),out=[],seen=new Set([a]);let grew=true;
+ while(grew){grew=false;all.forEach(L=>{if(!out.includes(L)&&L.some(c=>seen.has(c))){out.push(L);L.forEach(c=>seen.add(c));grew=true}})}return out}
+function _summon(q){if(!cnOn||q.type!==turn||pend||scoring)return false;const ls=cnGroup(q.a);if(!ls.length)return false;pend=ls.map(L=>L.slice());lockT=performance.now()+1;try{navigator.vibrate&&navigator.vibrate(18)}catch(e){}return true}
+function summonA(q){act(()=>_summon(q),{t:'c',a:q.a},()=>q.a)}
+function cnArm(){const t=new THREE.Mesh(cnCyl,null),o=new THREE.Mesh(cnCyl,cnInk);o.scale.set(1.5,1,1.5);t.add(o);scene.add(t);return t}
+function cnMk(){const L={a:[cnArm(),cnArm()],c:new THREE.Mesh(cnSph,new THREE.MeshBasicMaterial({color:0xfff3d6})),t0:performance.now()};const o=new THREE.Mesh(cnSph,cnInk);o.scale.setScalar(1.35);L.c.add(o);scene.add(L.c);return L}
+function cnKill(L){L.a.forEach(t=>scene.remove(t));scene.remove(L.c)}
+const _v1=new THREE.Vector3(),_v2=new THREE.Vector3(),_vu=new THREE.Vector3(0,1,0);
+function cnSeg(t,A,M,r,mat){_v1.copy(M).sub(A);const l=_v1.length();t.position.copy(A);t.quaternion.setFromUnitVectors(_vu,_v1.normalize());t.scale.set(r,Math.max(.001,l),r);t.material=mat;t.visible=true}
+function cnStep(now){pieces.forEach(p=>{const u=p.grp.userData;if(u.arms)u.arms.forEach(a=>a.visible=true)});
+ if(!cnOn){if(cnLinks.size){cnLinks.forEach(cnKill);cnLinks.clear()}return}
+ const pm={};pieces.forEach(p=>{if(p.done&&!p.fly&&!p.push&&g[p.a])pm[p.a]=p});const want=new Set(),lines=cnLines(0);
+ lines.forEach(Ln=>{for(let i=0;i<2;i++){const a=Ln[i],b=Ln[i+1],P=pm[a],Q=pm[b];if(!P||!Q)continue;const key=Math.min(a,b)+'-'+Math.max(a,b);if(want.has(key))continue;want.add(key);
+  let L=cnLinks.get(key);if(!L){L=cnMk();cnLinks.set(key,L)}
+  /* each side lends the arm whose shoulder is nearer the partner */
+  const sh=[P,Q].map((X,j)=>{const Y=j?P:Q,u=X.grp.userData,ws=u.arms.map(a=>a.getWorldPosition(new THREE.Vector3()));Y.grp.getWorldPosition(_v2);const k=ws[0].distanceToSquared(_v2)<ws[1].distanceToSquared(_v2)?0:1;u.arms[k].visible=false;return{S:ws[k],m:u.all[0]}});
+  const M=sh[0].S.clone().add(sh[1].S).multiplyScalar(.5),half=sh[0].S.distanceTo(M),pop=Math.min(1,(now-L.t0)/260),e=1-(1-pop)**3,
+   r=R(.11)*Math.max(.62,Math.min(1,Math.sqrt(.42/Math.max(.05,half))));
+  M.y+=Math.sin(now/260+a)*.03-.04*Math.min(1,half);
+  sh.forEach(({S,m},j)=>{const E=S.clone().lerp(M,e);cnSeg(L.a[j],S,E,r,m)});
+  const mine=P.type===turn&&!aiTurn()&&!over&&!scoring&&!pend&&(!net.on||turn===net.me),pu=mine?1+.22*Math.sin(now/120):1;
+  L.c.position.copy(M);L.c.scale.setScalar(R(.15)*e*pu);L.c.material.color.setHex(mine?0xffd54a:0xfff3d6);L.c.visible=e>.6}});
+ cnLinks.forEach((L,k)=>{if(!want.has(k)){cnKill(L);cnLinks.delete(k)}});
+ if(!cnHint&&lines.length&&!aiTurn()&&!scoring&&!pend){const Ln=lines.find(L=>g[L[0]]===turn+1);if(Ln&&pm[Ln[1]]){cnHint=true;const P=pm[Ln[1]].grp.position.clone();P.y+=1.6;bonusPop('TAP TO CLEAR!',P)}}}
+/* computer: cash in when the other side could break the chain, when it's already big, or now and then */
+function aiSummon(){if(!cnOn)return false;const me=turn+1,mine=cnLines(me);if(!mine.length)return false;const op=2-turn,full=g.slice(0,9*FL).every(v=>v);
+ if(!(CH[op-1]>=2||mine.length>=2||full||Math.random()<.35))return false;const pm={};pieces.forEach(q=>{if(!q.fly&&q.done&&!q.sc)pm[q.a]=q});
+ const q=pm[mine[0][0]];if(!q)return false;aiNow=true;try{summonA(q)}finally{aiNow=false}return !!pend}
+
 /* tap a piece: your own gets a shield, theirs gets slammed (needs 2 charges) */
 function pieceAt(cx,cy){const r=cv.getBoundingClientRect();v2.set((cx-r.left)/r.width*2-1,-((cy-r.top)/r.height)*2+1);rc.setFromCamera(v2,cam);
  const hs=rc.intersectObjects(pieces.filter(p=>p.done&&!p.fly&&!p.push&&!p.sc).map(p=>p.grp),true).filter(solidHit);if(!hs[0])return null;let o=hs[0].object;while(o&&!pieces.some(p=>p.grp===o))o=o.parent;return pieces.find(p=>p.grp===o)||null}
 function powerTap(cx,cy){if(over||pend||scoring||aiTurn()||(net.on&&turn!==net.me))return false;const q=pieceAt(cx,cy);if(!q)return false;
+ if(cnOn&&q.type===turn&&cnGroup(q.a).length){summonA(q);return true}
  if(q.sh||mvd){nope();return true}if(!pwOK()){nope();return true}q.type===turn?shieldA(q):slamA(q);return true}
 /* the computer: slam the piece that threatens most, or shield one of its own when the other side is charged */
 function aiPower(me,pm){if(mvd||!pwOK()||pwFree())return false;const op=3-me,thr=(a,who)=>LA[a].filter(L=>L.every(c=>c<9*FL)&&L.filter(c=>g[c]===who).length===2&&L.some(c=>!g[c])).length;
- let best=null,bs=0;pieces.forEach(q=>{if(!q.done||q.fly||q.sh||q.sc||q.type!==op-1)return;const s=thr(q.a,op);if(s>bs){bs=s;best=q}});
+ let best=null,bs=0;pieces.forEach(q=>{if(!q.done||q.fly||q.sh||q.sc||q.type!==op-1)return;const s=thr(q.a,op)+(cnOn&&cnGroup(q.a).length?4:0);if(s>bs){bs=s;best=q}});
  if(best&&Math.random()<.7){aiNow=true;try{slamA(best)}finally{aiNow=false}return true}
  if(CH[op-1]>=2&&Math.random()<.4){let mine=null,ms=0;pieces.forEach(q=>{if(!q.done||q.fly||q.sh||q.sc||q.type!==me-1)return;const s=thr(q.a,me);if(s>ms){ms=s;mine=q}});
   if(mine){aiNow=true;try{shieldA(mine)}finally{aiNow=false}return true}}
