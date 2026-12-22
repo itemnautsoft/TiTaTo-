@@ -93,7 +93,7 @@ body.tut #c{filter:none!important}
 #cmr button{font:900 14px system-ui,-apple-system,sans-serif;color:#000;background:#fff;border:3px solid #000;border-radius:12px;box-shadow:3px 3px 0 #000;padding:7px 10px;touch-action:manipulation}
 #cmr button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #000}
 #cmX{position:absolute;right:max(12px,env(safe-area-inset-right,0px));top:calc(env(safe-area-inset-top,0px) + 8px)}
-#cmS{background:#ffe600!important}
+#cmS,#cmL{background:#ffe600!important}
 #cmg{flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:10px 2px 20px;align-content:start;-webkit-overflow-scrolling:touch}
 #cmg .cmt{position:relative;padding:0 0 177.78%!important;height:0;overflow:hidden;border-radius:12px!important}
 #cmg .cmt img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
@@ -138,8 +138,8 @@ body.tut #c{filter:none!important}
 <div id="nchip"></div>
 <div id="cfb">✓</div>
 <div id="mnu"><div id="mnb"><h3>Menu</h3><button id="mnR">New game</button><button id="mnT">Tutorial</button><button id="mnM">Music: track</button><button id="mnS">Sounds: on</button><button id="mnK">Compose</button><button id="mnD">Dark mode: off</button><button id="mnC">Colors</button><button id="mnP">Camera roll</button><button id="mnF">Move confirm: off</button><button id="mnN">Mode: classic</button><button id="mnX">Close</button></div></div>
-<div id="cmf"></div><div id="cmr"><div id="cmh"><b>Camera roll</b><button id="cmS">📸 Snap now</button><button id="cmA"></button><button id="cmV"></button><button id="cmZ"></button></div><button id="cmX">✕</button><div id="cmg"></div><div id="cmv"><div id="cmvm"></div><div id="cmvb"><button id="cmvP">‹</button><button id="cmvK">☆ Keep</button><button id="cmvH">Share</button><button id="cmvD">Save</button><button id="cmvR">Delete</button><button id="cmvN">›</button><button id="cmvX">✕</button></div></div></div><div id="cs"><div id="cst"></div><div id="csp"><div class="row"><button id="csO" class="on">O</button><button id="csX">X</button></div><div class="row"><button id="csP" class="on">Primary</button><button id="csS">Secondary</button></div><label>Hue</label><input type="range" id="csH" min="0" max="360"><label>Saturation</label><input type="range" id="csA" min="0" max="100"><label>Brightness</label><input type="range" id="csL" min="10" max="100"><button id="csd">Done</button></div></div>
-<div id="ver">ver.0.51</div>
+<div id="cmf"></div><div id="cmr"><div id="cmh"><b>Camera roll</b><button id="cmS">📸 Snap now</button><button id="cmL">🎬 Film it again</button><button id="cmK">★ Share kept</button><button id="cmA"></button><button id="cmV"></button><button id="cmZ"></button></div><button id="cmX">✕</button><div id="cmg"></div><div id="cmv"><div id="cmvm"></div><div id="cmvb"><button id="cmvP">‹</button><button id="cmvK">☆ Keep</button><button id="cmvH">Share</button><button id="cmvD">Save</button><button id="cmvR">Delete</button><button id="cmvN">›</button><button id="cmvX">✕</button></div></div></div><div id="cs"><div id="cst"></div><div id="csp"><div class="row"><button id="csO" class="on">O</button><button id="csX">X</button></div><div class="row"><button id="csP" class="on">Primary</button><button id="csS">Secondary</button></div><label>Hue</label><input type="range" id="csH" min="0" max="360"><label>Saturation</label><input type="range" id="csA" min="0" max="100"><label>Brightness</label><input type="range" id="csL" min="10" max="100"><button id="csd">Done</button></div></div>
+<div id="ver">ver.0.52</div>
 <header><div id="st"></div><div id="sw"></div><button id="rs" aria-label="Restart">↻</button><button id="mu" aria-label="Music" aria-pressed="true">♪</button></header>
 <canvas id="c"></canvas>
 <canvas id="pan" width="440" height="340"></canvas>
@@ -1457,7 +1457,7 @@ function drawQR(c,u){const q=new QRC(-1,1);q.addData(u);q.make();const n=q.getMo
 function showQR(){drawQR(document.getElementById('qrc'),location.href.split('#')[0].split('?')[0]);document.getElementById('qro').classList.add('on')}
 document.getElementById('qro').addEventListener('click',()=>document.getElementById('qro').classList.remove('on'));
 /* ---------- online play (2 phones, PeerJS) ---------- */
-const BUILD='0.51',net={on:false,me:0,conn:null,peer:null,q:[],start:false,inn:false};
+const BUILD='0.52',net={on:false,me:0,conn:null,peer:null,q:[],start:false,inn:false};
 const $n=i=>document.getElementById(i),nSt=t=>{$n('nts').textContent=t||''};
 const snap=()=>g.join('')+'|'+mvd+'|'+turn+'|'+pieces.length+'|'+lockT+'|'+CH+'|'+FL+'|'+pieces.filter(p=>p.sh).length;
 const _pl=place,_df=doFlick,_dr=doRot,_rs=reset,_tc=toggleCpu,_pp=pickPiece;
@@ -2229,7 +2229,7 @@ function frame(now){if(intro===0)placeVer();netPump();requestAnimationFrame(fram
  if(mn)posMenu();
  stars.forEach(sp=>{const u=sp.userData,t=(now-u.t0)/1000,e=eob(Math.min(1,t/.5));sp.position.set(u.u*(fw/2)/camZ+Math.sin(now/1700+u.ph)*.12,u.v*(fh/2)/camZ+Math.cos(now/1300+u.ph)*.12,-60);sp.scale.setScalar(u.sz*e*(1+.12*Math.sin(now/400+u.ph))/camZ);sp.material.rotation=Math.sin(now/2000+u.ph)*.3;sp.material.color.set(TH[th].R)});
  for(let i=fx.length-1;i>=0;i--){const f=fx[i],k=(now-f.t0)/f.d;if(k>=1){f.kill();fx.splice(i,1)}else if(k>=0)f.upd(k)}
- dmFrame(dt);focStep(dt,now);cmpFrame();towerStep();bfStep(now);cnStep(now);if(csOn){csStep(now);rend.render(scene2,cam2)}else{squashStep(now);feelDraw(rn,dt);cmStep(rn)}
+ dmFrame(dt);focStep(dt,now);cmpFrame();towerStep();bfStep(now);cnStep(now);if(csOn){csStep(now);rend.render(scene2,cam2)}else{squashStep(now);cmPre(rn);feelDraw(rn,dt);cmStep(rn)}
  let s;if(!over)s=`<b>${turn?'X':'O'}’s turn</b><small>hold a panel, let go to place</small>`;
  else if(!fin)s=last;else s=`<b>${win?(g[win[0]]==1?'O':'X')+' wins!':'Draw'}</b><small>tap ↻ to play again</small>`;
  if(s!==last){last=s;st.innerHTML=s}}
@@ -2515,7 +2515,7 @@ function dmMel(st,t){const s=st%16,bar=(st>>4)%4,ch=DM_CH[bar];
 /* a line cleared: everyone hits one big chord with the building */
 function dmBig(){if(!DM.on)return;const t=ac.currentTime+.03,ch=DM_CH[(Math.floor(DM.st/DM_R)>>4)%4],T=dmTeams();dmHit(t,'k',1.1);dmHit(t,'c',1);
  T[0].concat(T[1]).forEach((p,i)=>dmNote(p,dmCt(ch,i%4)+(i%4===0?-7:0),8,'la',t,.14))}
-/* ---- a cappella (ver.0.51): every part is a voice. Five singers (two O, two X, the building) and a beatboxer, each syllable recorded once per few notes,
+/* ---- a cappella (ver.0.52): every part is a voice. Five singers (two O, two X, the building) and a beatboxer, each syllable recorded once per few notes,
    with a real consonant, then a vowel that loops for as long as the note lasts. Source voices: Kokoro (Apache-2.0), re-pitched into singing. ---- */
 const VB={buf:{},off:{},go:false,ok:false};let bandV=true;try{bandV=localStorage.getItem('ttt_band')!=='inst'}catch(e){}
 function vbLoad(){if(VB.go||!window.VOXB||!ac)return;VB.go=true;const ks=Object.keys(VOXB.b);let n=0;
@@ -2949,20 +2949,17 @@ function tutEnd(){if(!tutOn)return;tutOn=false;tutGen++;tTw.length=0;tTap=null;t
 tut.addEventListener('pointerup',e=>{e.stopPropagation();if(e.target.id==='tuts')return;if(tTap){const f=tTap;tTap=null;f()}});
 $n('tuts').onclick=e=>{e.stopPropagation();tutEnd()};
 $n('mnT').onclick=()=>{closeMn();tutStart()};
-/* ---------- cameraman: auto photos from its own angles + auto clips ----------
-   Spotter watches the same events the cinematic mode reacts to and gives each a hype score.
-   Photographer renders the scene from a second camera (never moves the player's view),
-   with no on-screen buttons, at 1080x1920 (Phone) or 2160x3840 (Poster).
-   Curator skips repeats (event + angle seen lately) and keeps the roll small.
-   Clips: the screen is recorded during each move and kept only if something big happened. */
+/* ---------- cameraman (ver.0.51): films every moment again after it happens ----------
+   Tape: always holds the last 10 seconds of the scene (positions, colours, faces), not of the screen.
+   When something good happens it finds the loudest instant, looks through ten lenses at thumbnail size,
+   keeps the ones where the star is in plain view, then takes photos and cuts a slow-motion replay.
+   All of it is drawn between normal frames, after the action, so the player's view and the game never change. */
 const CM={auto:true,clips:true,big:false};try{Object.assign(CM,JSON.parse(localStorage.getItem('ttt_cm')||'{}'))}catch(e){}
 const cmSave=()=>{try{localStorage.setItem('ttt_cm',JSON.stringify(CM))}catch(e){}};
 const cmCam=new THREE.OrthographicCamera(-1,1,1,-1,.1,100);
-const CMTAG={combo:'COMBO!',sun:'SUNBEAM',fall:'WHOOPS',shove:'SHOVE!',spin:'SPIN',pretty:'PRETTY',snap:'SNAP'};
-const CMHYPE={combo:6,sun:3,fall:3,shove:2,spin:1,act:0};
-const CMPLAN={combo:[1100,1900],sun:[1150,2050],fall:[380,950],shove:[260],spin:[520]};
-const CMV={combo:['hero','dutch','wide','close'],sun:['mouth','hero','dutch','top'],fall:['low','dutch','close','top'],shove:['close','dutch','low'],spin:['top','wide'],pretty:['diorama','low','top','wide'],snap:['hero','diorama','dutch','low','top']};
-let cmEvP='',cmQ=[],cmHist=[],cmWhim=performance.now()+40000,cmRec=null,cmRecMax=0,cmRecEv='',cmRecT0=0,cmQuiet=0,cmStream=null,cmThumb=null,cmUI=false,cmDB=null,cmList=[],cmCur=-1,cmURLs=[],cmDirty=false,cmLast={};
+const CMTAG={combo:'COMBO!',sun:'SUNBEAM',fall:'WHOOPS',shove:'SHOVE!',spin:'SPIN',pretty:'PRETTY',snap:'SNAP',slam:'SLAM!',shield:'SHIELD',grow:'TOWER +1',chain:'HOLD HANDS'};
+const CMHYPE={combo:6,slam:6,sun:4,fall:3,grow:3,chain:4,shield:3,shove:2,spin:1,act:0};
+let cmQ=[],cmHist=[],cmWhim=_pn()+40000,cmUI=false,cmDB=null,cmList=[],cmCur=-1,cmURLs=[],cmDirty=false;
 
 /* storage */
 function cmOpen(){return cmDB?Promise.resolve(cmDB):new Promise((ok,no)=>{const r=indexedDB.open('ttt_cam',1);r.onupgradeneeded=()=>r.result.createObjectStore('shots',{keyPath:'id'});r.onsuccess=()=>{cmDB=r.result;ok(cmDB)};r.onerror=()=>no(r.error)})}
@@ -2973,52 +2970,102 @@ async function cmPut(rec){try{await cmTx('readwrite',s=>s.put(rec));const all=aw
  if(del.length)await cmTx('readwrite',s=>{del.forEach(r=>s.delete(r.id))});cmFlash(rec)}catch(e){}}
 const cmId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 
-/* spotter */
+/* spotter: notices moments. Marks come from the game's own moves, the rest from what the pieces are doing */
+let cmTape=[],cmMo=null,cmJobs=[],cmFilm=null,cmLast=null,cmClipT=-1e9,cmClipE='',cmFps=33,cmPrevT=0,cmLinks=0,cmWait=[],cmSun=null;
+const cmSlots=new WeakMap(),B_=B;
+function cmMark(ev,root,off){if(intro!==2||tutOn)return;const t=_pn();/* real time; performance.now() is the game's own clock, which slow motion stretches */if(!cmMo||ev==='slam')cmMo=cmNewMo(t);const h=CMHYPE[ev]||3;if(root)cmMo.roots.add(root);cmMo.busy=Math.max(cmMo.busy,t+(ev==='slam'?1500:off+500));
+ if(h>=cmMo.hype){cmMo.ev=ev;cmMo.hype=h;cmMo.hero=root||null;cmMo.peak=t+off;cmMo.pg=performance.now()+off}}
+const cmNewMo=t=>({t0:t,busy:t,ev:'',hype:0,roots:new Set(),hero:null,peak:0,pg:0,lines:0,main:new Set()});
+{const s0=_slam;_slam=function(q){const gr=q&&q.grp,ok=s0(q);if(ok)cmMark('slam',gr,190);return ok};
+ const h0=_shield;_shield=function(q){const ok=h0(q);if(ok)cmMark('shield',q.grp,140);return ok};
+ const g0=growFloor;growFloor=function(){const f0=FL;g0();if(FL>f0)cmMark('grow',fG[FL-1],1050)}}
 function cmEvNow(){const nowv=performance.now(),act=pieces.filter(p=>!p.sc&&((p.fly&&nowv>=p.fly.t0)||!p.done)),fo=act.find(p=>p.fly&&(p.fly.kind==='fall'||p.fly.kind==='eject')),sunOn=!!(sunRigs&&sunRigs.length),fallPs=scoreFallPs.filter(p=>pieces.includes(p));
  if((sunOn||scoring)&&(fo||fallPs.length))return'combo';if(fo)return'fall';if(sunOn)return'sun';
  if(act.some(p=>p.fly&&(p.fly.angry||p.fly.kind==='roll'||p.fly.kind==='shove')))return'shove';
  if(act.some(p=>p.fly&&p.fly.kind==='ring'))return'spin';return act.length?'act':''}
 const cmHype=ev=>(CMHYPE[ev]||0)+(ev==='sun'||ev==='combo'?2*Math.max(0,((sunRigs&&sunRigs.length)||1)-1):0);
 
-function cmStep(rn){if(intro<2||tutOn)return;const ev=cmEvNow(),h=cmHype(ev),busy=!!ev||scoring;
- if(ev!==cmEvP){cmEvP=ev;if(CM.auto&&!cmUI&&CMPLAN[ev]&&!cmQ.some(q=>q.ev===ev)&&(ev==='combo'||h>=5||rn-(cmLast[ev]||-1e9)>14000)){cmLast[ev]=rn;CMPLAN[ev].forEach(d=>cmQ.push({at:rn+d,ev,hype:h}))}}
- if(CM.auto&&!cmUI&&!busy&&pieces.length>=4&&rn>cmWhim){cmWhim=rn+45000+Math.random()*30000;cmQ.push({at:rn,ev:'pretty',hype:2})}
- /* clips */
- if(busy)cmQuiet=rn;
- if(busy&&!cmRec&&CM.clips&&!cmUI)cmRecStart(rn);
- if(cmRec){if(h>cmRecMax){cmRecMax=h;cmRecEv=ev;cmGrabThumb()}
-  if(rn-cmQuiet>900||rn-cmRecT0>15000)cmRecStop(cmRecMax>=3)}
- /* photos, one per frame */
- const i=cmQ.findIndex(q=>rn>=q.at);if(i>=0){const q=cmQ.splice(i,1)[0];try{cmShoot(q)}catch(e){}}}
+/* tape: the last 10 seconds of the scene itself (where everything was, its colours and faces), not of the screen */
+function cmRec1(rn){if(cmTape.length&&rn-cmTape[cmTape.length-1].t<30)return;
+ const S=[],M=[],O=[],mats=[],seen=new Set(),skip=new Set([...btns,...ghosts,cam]);
+ const arms=new Set();PD.forEach(p=>['arm','hand','armO','handO'].forEach(k=>arms.add(p[k])));const walk=(o,root,pd,sgn)=>{if(!o.visible||skip.has(o)||o.isLight)return;const b=PD.findIndex(p=>p.bb===o);if(b>=0)pd=b;if(arms.has(o))sgn=true;
+  if(o.isMesh||o.isLine||o.isSprite){let s=cmSlots.get(o);if(!s)cmSlots.set(o,s={o,root,pd,px:null});s.root=root;s.sign=pd>=0||sgn;S.push(s);M.push(o.matrixWorld);O.push(o.material);
+   (Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if(!seen.has(m)){seen.add(m);mats.push(m)}})}
+  o.children.forEach(c=>walk(c,root,pd,sgn))};
+ scene.children.forEach(o=>{if(!posts.includes(o))walk(o,o,-1,false)});
+ const m=new Float32Array(S.length*16),mv=new Float32Array(mats.length*8),mp=[],cp=[];M.forEach((x,i)=>m.set(x.elements,i*16));
+ mats.forEach((k,i)=>{const c=k.color,e=k.emissive;if(c){mv[i*8]=c.r;mv[i*8+1]=c.g;mv[i*8+2]=c.b}mv[i*8+3]=k.opacity;if(e){mv[i*8+4]=e.r;mv[i*8+5]=e.g;mv[i*8+6]=e.b}mv[i*8+7]=k.rotation||0;mp.push(k.map||null);cp.push(k.clippingPlanes||null)});
+ cmTape.push({t:rn,g:performance.now(),s:S,m,o:O,mt:mats,mv,mp,cp,fl:FL,az,bb:PD.map(p=>p.bb.matrixWorld.clone())});while(cmTape.length&&rn-cmTape[0].t>10000)cmTape.shift()}
 
-/* photographer */
-function cmSubj(ev){const nowv=performance.now(),L=[];L.big=0;
- if(ev==='sun'||ev==='combo'){(sunRigs||[]).forEach(r=>{L.push(r.root.position.clone());L.big=Math.max(L.big,3.1*r.root.scale.x)});pieces.filter(p=>p.sc).forEach(p=>L.push(p.grp.position.clone()))}
- pieces.filter(p=>!p.sc&&((p.fly&&nowv>=p.fly.t0)||!p.done)).forEach(p=>L.push(p.grp.position.clone()));return L}
-function cmPick(ev){const L=CMV[ev]||CMV.snap,recent=cmHist.slice(-12),fresh=L.filter(v=>!recent.includes(ev+':'+v)),P=fresh.length?fresh:L;return P[Math.random()*P.length|0]}
-function cmFrame(ev,v){const L=ev==='pretty'?[]:cmSubj(ev),tg=new THREE.Vector3(0,ty0,0);let sp=2.2;
- if(L.length){tg.set(0,0,0);L.forEach(x=>tg.add(x));tg.divideScalar(L.length);tg.y+=.6;sp=L.reduce((m,x)=>Math.max(m,x.distanceTo(tg)),0)+(L.big||0)*.7}
- let a=az+(Math.random()<.5?-1:1)*(.5+Math.random()*.7),e=.4,z=Math.max(.8,Math.min(2.4,4.2/(sp+1.8))),roll=0;
- if(v==='hero'){e=-.18;z*=1.05}
- else if(v==='low'){e=-.32;z*=1.15}
- else if(v==='close'){e=.3;z*=1.55}
- else if(v==='dutch'){e=.12;z*=1.3;roll=(Math.random()<.5?-1:1)*(.16+Math.random()*.1)}
- else if(v==='top'){e=.98;z*=1.1}
- else if(v==='wide'){tg.lerp(new THREE.Vector3(0,ty0,0),.6);e=.42;z=1}
- else if(v==='diorama'){tg.set(0,ty0,0);e=.5+Math.random()*.25;z=.95+Math.random()*.15}
- else if(v==='mouth'&&sunRigs&&sunRigs.length){const r=sunRigs[0];tg.copy(r.mouth);a=Math.atan2(r.d.x,r.d.z);e=Math.max(-.5,Math.min(1.2,Math.asin(Math.max(-1,Math.min(1,r.d.y)))));z=.85}
- return{tg,a,e,z,roll,ts:v==='diorama'||v==='wide'}}
-function cmRender(f,W0,H0){const hh=fh/2,hw=hh*W0/H0;cmCam.left=-hw;cmCam.right=hw;cmCam.top=hh;cmCam.bottom=-hh;cmCam.zoom=f.z;cmCam.updateProjectionMatrix();
- cmCam.position.set(f.tg.x+Math.sin(f.a)*Math.cos(f.e)*40,f.tg.y+Math.sin(f.e)*40,f.tg.z+Math.cos(f.a)*Math.cos(f.e)*40);cmCam.up.set(0,1,0);cmCam.lookAt(f.tg);if(f.roll)cmCam.rotateZ(f.roll);cmCam.updateMatrixWorld();
- /* clean plate: hide buttons, stars and the aim preview; aim the light, posts and paddles at this camera */
- const hid=[],hide=o=>{if(o&&o.visible){o.visible=false;hid.push(o)}};btns.forEach(hide);stars.forEach(hide);ghosts.forEach(hide);
- const dlp=dl.position.clone();dl.position.set(Math.sin(f.a-.46)*6.7,12,Math.cos(f.a-.46)*6.7);
- const pv=posts.map(q=>q.visible);let bd=-9;posts.forEach(q=>{q.userData.d2=q.userData.c[0]*Math.sin(f.a)+q.userData.c[1]*Math.cos(f.a);bd=Math.max(bd,q.userData.d2)});posts.forEach(q=>q.visible=postsOn&&q.userData.d2<bd-.01&&Math.round((q.userData.y-B-T)/SY)+1<FL);
- const bq=PD.map(p=>p.bb.quaternion.clone());PD.forEach(p=>p.bb.quaternion.copy(cmCam.quaternion));
- const pr=rend.getPixelRatio(),sz=rend.getSize(new THREE.Vector2()),c=document.createElement('canvas');c.width=W0;c.height=H0;
- try{rend.setPixelRatio(1);rend.setSize(W0,H0,false);rend.render(scene,cmCam);c.getContext('2d').drawImage(cv,0,0,W0,H0)}
- finally{rend.setPixelRatio(pr);rend.setSize(sz.x,sz.y,false);hid.forEach(o=>o.visible=true);dl.position.copy(dlp);posts.forEach((q,i)=>q.visible=pv[i]);PD.forEach((p,i)=>p.bb.quaternion.copy(bq[i]));rend.render(scene,cam)}
- if(f.ts)cmTilt(c);return c}
+/* projector: puts a taped frame back on stage for one render, through any lens, then puts the game back */
+const cmFlat=c=>new THREE.MeshBasicMaterial({color:c,side:THREE.DoubleSide}),cmRed=cmFlat(0xff0000),cmGrn=cmFlat(0x00ff00),cmBlk=cmFlat(0),cmP=new THREE.PerspectiveCamera(60,9/16,.05,200),_cmA=new THREE.Matrix4(),_cmB=new THREE.Matrix4();
+function cmSetMat(k,v,i,map,cl){if(k.color)k.color.setRGB(v[i*8],v[i*8+1],v[i*8+2]);k.opacity=v[i*8+3];if(k.emissive)k.emissive.setRGB(v[i*8+4],v[i*8+5],v[i*8+6]);if(k.rotation!=null)k.rotation=v[i*8+7];if(k.map&&map)k.map=map;if((k.clippingPlanes||null)!==cl){k.clippingPlanes=cl;k.needsUpdate=true}}
+function cmAt(fr,t){let i=0;while(i<fr.length-2&&fr[i+1].t<=t)i++;const A=fr[i],B=fr[Math.min(i+1,fr.length-1)];return[A,B,B.t>A.t?Math.max(0,Math.min(1,(t-A.t)/(B.t-A.t))):0]}
+function cmStage(fr,t,sp,draw,test){const[A,B,k]=cmAt(fr,t),c=sp.p?cmP:cmCam,kids=[];
+ if(sp.p){cmP.fov=sp.fov;cmP.position.copy(sp.p);cmP.up.set(0,1,0);cmP.lookAt(sp.look);if(sp.roll)cmP.rotateZ(sp.roll);cmP.updateProjectionMatrix()}
+ else{const hh=fh/2,hw=hh*9/16;c.left=-hw;c.right=hw;c.top=hh;c.bottom=-hh;c.zoom=sp.z;c.updateProjectionMatrix();
+  c.position.set(sp.tg.x+Math.sin(sp.a)*Math.cos(sp.e)*40,sp.tg.y+Math.sin(sp.e)*40,sp.tg.z+Math.cos(sp.a)*Math.cos(sp.e)*40);c.up.set(0,1,0);c.lookAt(sp.tg);if(sp.roll)c.rotateZ(sp.roll)}
+ c.updateMatrixWorld();const a=sp.p?Math.atan2(sp.p.x-sp.look.x,sp.p.z-sp.look.z):sp.a;
+ const bi=new Map();if(k>0)B.s.forEach((s,i)=>bi.set(s,i));
+ /* the paddles are signs that turn to the camera: turn them to this one */
+ const pd=A.bb.map(m=>{const p=new THREE.Vector3(),q=new THREE.Quaternion(),s=new THREE.Vector3();m.decompose(p,q,s);return new THREE.Matrix4().compose(p,c.quaternion,s).multiply(new THREE.Matrix4().copy(m).invert())});
+ A.s.forEach((s,i)=>{const role=test?(s.root===test.hero?1:(test.main&&test.main.size?test.main:test.roots).has(s.root)&&!test.suns.has(s.root)?2:0):0;if(s.sign&&!sp.signs)return;if(test&&(!s.o.isMesh||(test.solo&&!role)))return;
+  let mat=A.o[i];if(test){if(!Array.isArray(mat)&&(mat.visible===false||(mat.transparent&&mat.opacity<.5)))return;mat=role===1?cmRed:role===2?cmGrn:cmBlk}
+  let x=s.px;if(!x){const o=s.o;x=s.px=o.isSprite?new THREE.Sprite(mat):o.isLineSegments?new THREE.LineSegments(o.geometry,mat):o.isLine?new THREE.Line(o.geometry,mat):new THREE.Mesh(o.geometry,mat);x.matrixAutoUpdate=false;x.castShadow=o.castShadow;x.receiveShadow=o.receiveShadow;x.renderOrder=o.renderOrder;x.frustumCulled=false}
+  x.material=mat;const e=x.matrix.elements,j=k>0?bi.get(s):null;if(j==null)for(let n=0;n<16;n++)e[n]=A.m[i*16+n];else for(let n=0;n<16;n++){const u=A.m[i*16+n];e[n]=u+(B.m[j*16+n]-u)*k}
+  if(s.pd>=0)x.matrix.premultiply(pd[s.pd]);
+  /* the ink burst belongs behind whoever got hit: behind them for this lens, not for the player's */
+  if(s.o.isSprite&&!Array.isArray(mat)&&mat.map===inkT){const q=new THREE.Vector3(e[12]+Math.sin(A.az)*.7,e[13]-.35,e[14]+Math.cos(A.az)*.7),d=sp.p?q.clone().sub(c.position).normalize():new THREE.Vector3(0,0,-1).applyQuaternion(c.quaternion);q.addScaledVector(d,.95);e[12]=q.x;e[13]=q.y+.2;e[14]=q.z}
+  kids.push(x)});
+ const keep=scene.children,dlp=dl.position.clone(),sv=new Float32Array(A.mt.length*8),smp=[],scp=[];
+ A.mt.forEach((m,i)=>{const co=m.color,em=m.emissive;if(co){sv[i*8]=co.r;sv[i*8+1]=co.g;sv[i*8+2]=co.b}sv[i*8+3]=m.opacity;if(em){sv[i*8+4]=em.r;sv[i*8+5]=em.g;sv[i*8+6]=em.b}sv[i*8+7]=m.rotation||0;smp.push(m.map||null);scp.push(m.clippingPlanes||null)});
+ const pv=posts.map(q=>q.visible);let bd=-9;posts.forEach(q=>{q.userData.d2=q.userData.c[0]*Math.sin(a)+q.userData.c[1]*Math.cos(a);bd=Math.max(bd,q.userData.d2)});posts.forEach(q=>q.visible=postsOn&&q.userData.d2<bd-.01&&Math.round((q.userData.y-B_-T)/SY)+1<A.fl);
+ try{A.mt.forEach((m,i)=>cmSetMat(m,A.mv,i,A.mp[i],A.cp[i]));dl.position.set(Math.sin(a-.46)*6.7,12,Math.cos(a-.46)*6.7);
+  scene.children=keep.filter(o=>o.isLight||o===dl.target||(!test&&posts.includes(o))).concat(kids);draw(c)}
+ finally{scene.children=keep;dl.position.copy(dlp);posts.forEach((q,i)=>q.visible=pv[i]);A.mt.forEach((m,i)=>cmSetMat(m,sv,i,smp[i],scp[i]))}}
+
+/* take: one moment cut out of the tape, with its best instant found after the fact */
+function cmCen(f,root){let n=0;const v=new THREE.Vector3();f.s.forEach((s,i)=>{if(s.root===root&&s.o.isMesh){v.x+=f.m[i*16+12];v.y+=f.m[i*16+13];v.z+=f.m[i*16+14];n++}});return n?v.divideScalar(n):null}
+function cmTake(mo){const fr=cmTape.filter(f=>f.t>=mo.t0-900);if(fr.length<8)return null;const roots=new Set(mo.roots),suns=mo.suns||new Set();
+ fr.forEach(f=>{f.c=new Map();roots.forEach(r=>{const c=cmCen(f,r);if(c)f.c.set(r,c)})});
+ let hero=mo.hero,peak=0;if(mo.pg){const f=fr.find(f=>f.g>=mo.pg);peak=f?f.t:0}
+ if(!peak){/* loudest instant: where the characters move the most */let bs=-1;for(let i=1;i<fr.length;i++){const dt=Math.max(8,fr[i].t-fr[i-1].t);let e=0;roots.forEach(r=>{if(suns.has(r))return;const p=fr[i-1].c.get(r),q=fr[i].c.get(r);if(p&&q)e+=Math.min(.03,p.distanceTo(q)/dt)});if(e>bs){bs=e;peak=fr[i].t}}}
+ const st=suns.size?peak-110:peak,F=cmAt(fr,st)[0];if(!hero){let bs=-1;const P=cmAt(fr,st-120)[0],Q=cmAt(fr,suns.size?st:peak+160)[0];roots.forEach(r=>{if(suns.has(r)||(mo.main.size&&!mo.main.has(r)))return;const p=P.c.get(r),q=Q.c.get(r),c=F.c.get(r);if(!c)return;const d=p&&q?p.distanceTo(q):0;if(d>bs){bs=d;hero=r}})}
+ return{main:mo.main,shotT:st,/* scoring: lit up by the beam, just before the burst */
+ fr,roots,suns,hero,peak,ev:mo.ev,hype:mo.hype,lines:mo.lines,used:[]}}
+function cmFocus(tk,t){/* where to look at time t: the action, eased */const one=tk.ev==='slam'||tk.ev==='shield'||tk.ev==='fall',v=new THREE.Vector3();let n=0,sp=0;const L=[];for(const o of[-130,0,130]){const f=cmAt(tk.fr,t+o)[0];tk.roots.forEach(r=>{const c=f.c&&f.c.get(r);if(!c||c.y<-6||c.length()>9)return;const w=tk.suns.has(r)||(tk.main&&tk.main.size&&!tk.main.has(r))?0:r===tk.hero?2:one?0:1;if(!w)return;v.addScaledVector(c,w);n+=w;L.push(c)})}
+ if(!n)return tk.fc||{c:new THREE.Vector3(0,ty0,0),sp:3.4};v.divideScalar(n);L.forEach(c=>{sp=Math.max(sp,c.distanceTo(v))});return tk.fc={c:v,sp:Math.min(sp,4.5)}}
+const CMANG={hero:[-.16,1.05],low:[-.34,1.12],close:[.28,1.5],dutch:[.14,1.25],top:[.98,1.05],wide:[.42,.6],eye:[.06,1.2],diorama:[.55,0]};
+function cmSpec(tk,v,a,t){const f=cmFocus(tk,t),[e,zk]=CMANG[v]||CMANG.eye,z=zk?Math.max(.8,Math.min(3.1,(tk.suns.size?4.6:5.6)/(f.sp+1.6)*zk)):1,tg=f.c;if(v==='wide')tg.lerp(new THREE.Vector3(0,ty0,0),.45);if(v==='diorama')tg.set(0,ty0,0);
+ return{v,a,e,z,tg,signs:v==='wide'||v==='diorama',roll:v==='dutch'?(Math.sin(a*7)<0?-.2:.2):0}}
+/* the smash shot: a real lens standing in the flight path, so the character comes flying into the glass */
+function cmSmash(tk,cont){if(!tk.hero)return null;const at=t=>{const f=cmAt(tk.fr,t)[0];return f.c&&f.c.get(tk.hero)},s=at(tk.peak-40),h=at(tk.peak+cont);if(!s||!h||s.distanceTo(h)<1.6)return null;
+ const d=h.clone().sub(s).normalize(),side=new THREE.Vector3(-d.z,0,d.x).normalize(),p=h.clone().addScaledVector(side,.16).addScaledVector(d,.35);p.y+=.12;return{v:'smash',p,look:s.clone().lerp(h,.35),fov:66,roll:.12,end:tk.peak+cont-45}}
+
+/* the send-off: from behind the launch, so the character sails up the whole tall frame to its twinkle */
+function cmSend(tk){const at=t=>{const f=cmAt(tk.fr,t)[0];return f.c&&f.c.get(tk.hero)},s=at(tk.peak-40),h=at(tk.peak+300);if(!s||!h)return null;return{v:'send',a:Math.atan2(s.x-h.x,s.z-h.z)+.05,e:.3,z:.78,tg:new THREE.Vector3(0,s.y+3.7,0),roll:0,fix:true}}
+
+/* lens check: look through each lens at thumbnail size first. Is the star in view, big enough, not cut off, not hidden? */
+const cmRT=new THREE.WebGLRenderTarget(72,128),cmPx=new Uint8Array(72*128*4);
+function cmPeek(tk,t,sp,solo){cmStage(tk.fr,t,sp,c=>{const au=rend.shadowMap.autoUpdate;rend.shadowMap.autoUpdate=false;rend.setRenderTarget(cmRT);try{rend.clear();rend.render(scene,c);rend.readRenderTargetPixels(cmRT,0,0,72,128,cmPx)}finally{rend.setRenderTarget(null);rend.shadowMap.autoUpdate=au}},{hero:tk.hero,roots:tk.roots,main:tk.main,suns:tk.suns,solo});
+ let r=0,g=0,ed=0,x=0,y=0;for(let i=0;i<9216;i++){const R=cmPx[i*4]>128,G=cmPx[i*4+1]>128,Bl=cmPx[i*4+2]>128;if(Bl||(!R&&!G)||(R&&G))continue;const px=i%72,py=i/72|0;if(R){r++;if(px<1||px>70||py<1||py>126)ed++}else g++;x+=px;y+=py}
+ const n=r+g;return{r,g,ed,x:n?x/n/72-.5:0,y:n?y/n/128-.5:0}}
+function cmJudge(tk,t,sp){const A=cmPeek(tk,t,sp,false),S=cmPeek(tk,t,sp,true),vh=S.r?A.r/S.r:0,vs=S.g?A.g/S.g:1,ar=(A.r+A.g)/9216,fit=ar<.05?ar/.05:ar<.34?1:Math.max(0,1-(ar-.34)*3);
+ return{vh,ar,s:2.4*vh+.8*vs+1.6*fit-Math.min(1.5,S.ed/14)-1.4*Math.hypot(A.x,A.y)+(cmHist.slice(-10).includes(tk.ev+':'+sp.v)?0:.55)}}
+const CMTRY={combo:['hero','dutch','wide','eye','top'],sun:['hero','dutch','eye','wide','low'],fall:['low','eye','dutch','hero'],slam:['eye','low','hero','wide'],shove:['close','eye','dutch','low'],spin:['top','wide','eye'],shield:['close','low','hero'],grow:['diorama','wide'],chain:['eye','hero','wide'],pretty:['diorama','wide','eye','low'],snap:['hero','diorama','dutch','eye','low','close']};
+function cmPlan(tk){const L=(CMTRY[tk.ev]||CMTRY.snap).slice(),off=[-.95,-.4,.4,.95],c=[];for(let i=0;i<10;i++){const v=L[i%L.length];c.push(cmSpec(tk,v,(cmAt(tk.fr,tk.peak)[0].az||az)+off[(i*3+(i/4|0))%4]+(Math.random()-.5)*.3+(i>=8?PI:0),tk.shotT))}
+ const sm=tk.ev==='slam'||tk.ev==='fall'?cmSmash(tk,tk.ev==='slam'?330:260):null;tk.smash=sm;tk.cand=[];
+ return c.map(sp=>()=>{const j=cmJudge(tk,tk.shotT,sp);if(j.vh>.4&&j.ar>.008)tk.cand.push({sp,s:j.s,j})})}
+
+/* photos */
+function cmPhoto(tk,sp,t,score){const W0=CM.big?2160:1080,H0=CM.big?3840:1920,c=document.createElement('canvas');c.width=W0;c.height=H0;const pr=rend.getPixelRatio(),sz=rend.getSize(new THREE.Vector2());let hp=null;
+ try{rend.setPixelRatio(1);rend.setSize(W0,H0,false);cmStage(tk.fr,t,sp,cm=>{rend.render(scene,cm);const f=cmAt(tk.fr,t)[0],h=f.c&&f.c.get(tk.hero);if(h)hp=h.clone().project(cm)});c.getContext('2d').drawImage(cv,0,0,W0,H0)}
+ finally{rend.setPixelRatio(pr);rend.setSize(sz.x,sz.y,false)}
+ if(sp.v==='smash'&&hp)cmLines(c,(hp.x+1)/2*W0,(1-hp.y)/2*H0);if(sp.v==='diorama')cmTilt(c);
+ cmHist.push(tk.ev+':'+sp.v);if(cmHist.length>40)cmHist.shift();const th=cmShrink(c,270);
+ return Promise.all([cmBlob(c,CM.big?'image/png':'image/jpeg',.92),cmBlob(th,'image/jpeg',.8)]).then(([blob,thumb])=>{if(blob)return cmPut({id:cmId(),t:Date.now(),kind:'photo',ev:tk.ev,tag:cmName(tk),v:sp.v,hype:score,blob,thumb,w:W0,h:H0})})}
+/* manga speed lines, ink on paper, for hits only */
+function cmLines(c,x,y){const g=c.getContext('2d'),W=c.width,H=c.height,R0=Math.hypot(W,H);g.fillStyle='#000';for(let i=0;i<54;i++){const a=i/54*2*PI+(Math.random()-.5)*.09,w=.004+Math.random()*.013,r=H*(.36+Math.random()*.16);g.beginPath();g.moveTo(x+Math.cos(a)*r,y+Math.sin(a)*r);g.lineTo(x+Math.cos(a-w)*R0,y+Math.sin(a-w)*R0);g.lineTo(x+Math.cos(a+w)*R0,y+Math.sin(a+w)*R0);g.fill()}}
 function cmTilt(c){const W=c.width,H=c.height,mk=(w,h)=>{const k=document.createElement('canvas');k.width=Math.max(1,w|0);k.height=Math.max(1,h|0);return k};
  const s1=mk(W/4,H/4),s2=mk(W/16,H/16),b=mk(W,H),x1=s1.getContext('2d'),x2=s2.getContext('2d'),bx=b.getContext('2d');
  x1.drawImage(c,0,0,s1.width,s1.height);x2.drawImage(s1,0,0,s2.width,s2.height);bx.imageSmoothingQuality='high';bx.drawImage(s2,0,0,W,H);
@@ -3026,29 +3073,79 @@ function cmTilt(c){const W=c.width,H=c.height,mk=(w,h)=>{const k=document.create
  c.getContext('2d').drawImage(b,0,0)}
 function cmShrink(c,w){const h=Math.round(c.height*w/c.width),k=document.createElement('canvas');k.width=w;k.height=h;k.getContext('2d').drawImage(c,0,0,w,h);return k}
 const cmBlob=(c,t,q)=>new Promise(ok=>c.toBlob(ok,t,q));
-function cmShoot(q){if(csOn||intro<2||document.hidden)return;const v=cmPick(q.ev),hk=q.ev+':'+v,score=q.hype+(cmHist.slice(-12).includes(hk)?0:2);
- if(q.ev!=='snap'&&score<4)return;cmHist.push(hk);if(cmHist.length>40)cmHist.shift();
- const W0=CM.big?2160:1080,H0=CM.big?3840:1920,c=cmRender(cmFrame(q.ev,v),W0,H0),th=cmShrink(c,270);
- Promise.all([cmBlob(c,CM.big?'image/png':'image/jpeg',.92),cmBlob(th,'image/jpeg',.8)]).then(([blob,thumb])=>{if(blob)cmPut({id:cmId(),t:Date.now(),kind:'photo',ev:q.ev,v,hype:score,blob,thumb,w:W0,h:H0})})}
 
-/* clips */
-function cmMime(){if(!window.MediaRecorder||!cv.captureStream)return'';return['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm'].find(m=>{try{return MediaRecorder.isTypeSupported(m)}catch(e){return false}})||''}
-function cmRecStart(rn){const mt=cmMime();if(!mt)return;try{cmStream=cmStream||cv.captureStream(30);const r=new MediaRecorder(cmStream,{mimeType:mt,videoBitsPerSecond:CM.big?16e6:8e6});r._ch=[];r._mt=mt;
- r.ondataavailable=e=>{if(e.data&&e.data.size)r._ch.push(e.data)};r.start(500);cmRec=r;cmRecT0=rn;cmQuiet=rn;cmRecMax=0;cmRecEv='';cmThumb=null}catch(e){cmRec=null}}
-function cmGrabThumb(){const w=270,h=Math.round(cv.height*w/Math.max(1,cv.width)),k=document.createElement('canvas');k.width=w;k.height=h;try{k.getContext('2d').drawImage(cv,0,0,w,h);cmThumb=k}catch(e){}}
-function cmRecStop(keep){const r=cmRec,hype=cmRecMax,ev=cmRecEv,th=cmThumb,dur=performance.now()-cmRecT0;cmRec=null;if(!r)return;
- r.onstop=()=>{if(!keep||!r._ch.length)return;const blob=new Blob(r._ch,{type:r._mt.split(';')[0]});(th?cmBlob(th,'image/jpeg',.8):Promise.resolve(null)).then(thumb=>cmPut({id:cmId(),t:Date.now(),kind:'clip',ev,v:'screen',hype,blob,thumb,dur:Math.round(dur/1000)}))};
- try{r.stop()}catch(e){}}
+/* clips: cut like a sports replay. See it happen, see it again slowly from the best seat, then see it land */
+function cmCut(tk){const P=tk.peak,t0=tk.fr[0].t,t1=tk.fr[tk.fr.length-1].t,cl=t=>Math.max(t0,Math.min(t1,t)),B=tk.cand.slice().sort((a,b)=>b.s-a.s);if(!B.length)return null;
+ const best=B[0].sp,far=B.find(c=>c.sp.v!==best.v&&Math.abs(Math.atan2(Math.sin(c.sp.a-best.a),Math.cos(c.sp.a-best.a)))>.35)||B[1]||B[0],wide=(B.find(c=>c.sp.v==='wide'||c.sp.v==='diorama')||far).sp,sh=[];
+ const add=(a,b,r,sp)=>{a=cl(a);b=cl(b);if(b-a>90)sh.push({a,b,r,sp,dr:(sh.length%2?-1:1)})};
+ if(tk.smash){add(P-900,P+70,1,best);add(P-110,tk.smash.end,.26,tk.smash);sh.length&&(sh[sh.length-1].hold=220);const sd=tk.ev==='slam'&&cmSend(tk);sd?add(P-160,P+1420,.8,sd):add(P-60,P+1300,.85,far.sp)}
+ else if(tk.ev==='grow'){add(P-1100,P+900,.9,wide)}
+ else{add(P-1300,P-120,1,wide===best?far.sp:wide);tk.suns.size?add(P-620,P+300,.34,best):add(P-330,P+520,.32,best);add(P-(tk.suns.size?160:60),P+(tk.suns.size?800:1500),.8,far.sp)}
+ return sh.length?sh:null}
+function cmMime(au){if(!window.MediaRecorder||!cv.captureStream)return'';const ok=m=>{try{return MediaRecorder.isTypeSupported(m)}catch(e){return false}};return(au?['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm']:['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm']).find(ok)||''}
+function cmRoll(tk){const sh=cmCut(tk);if(!sh)return;const bs=rend.getDrawingBufferSize(new THREE.Vector2());let h=Math.min(CM.big?1920:1280,bs.y,Math.floor(bs.x*16/9));h-=h%32;const w=h*9/16;if(h<320)return;
+ const k=document.createElement('canvas');k.width=w;k.height=h;const x=k.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);let au=null;
+ try{if(ac&&ac.state==='running'&&(DM.on||sfxOn)&&sfBus()){au=ac.createMediaStreamDestination();au.mx=ac.createGain();au.mx.gain.value=.32;au.mx.connect(au);DM.master.connect(au.mx);au.fx=ac.createGain();au.fx.connect(au.mx)}}catch(e){au=null}/* the building's own music goes under the clip, but not the live game's sound effects */
+ const mt=cmMime(!!au);if(!mt){if(au)try{DM.master.disconnect(au.mx)}catch(e){}return}
+ try{const st=k.captureStream(30);if(au)au.stream.getAudioTracks().forEach(a=>st.addTrack(a));const r=new MediaRecorder(st,{mimeType:mt,videoBitsPerSecond:CM.big?14e6:8e6}),ch=[];r.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};r.start(500);
+  cmClipT=_pn();cmClipE=tk.ev;cmFilm={tk,sh,i:0,u:0,hold:0,k,x,w,h,r,ch,mt,au,t:0,last:0,th:null}}catch(e){if(au)try{DM.master.disconnect(au.mx)}catch(e2){}}}
+/* the replay's own sound effects: the hit is heard when the hit is seen, in the recording only */
+const CMSFX={slam:[[-35,'slam'],[1150,'twinkle']],sun:[[0,'clear',1]],combo:[[0,'clear',2]],fall:[[0,'fall']],shield:[[0,'shield']],shove:[[0,'push',2]],spin:[[0,'clunk']],grow:[[0,'thud']]};
+function cmFoley(f,a,b){if(!f.au||!f.au.fx)return;(CMSFX[f.tk.ev]||[]).forEach(([d,n,v])=>{const t=f.tk.peak+d;if(t<=a||t>b)return;const bus=SF.bus,l=SF.last;SF.bus=f.au.fx;SF.last={};try{SX[n](v)}catch(e){}finally{SF.bus=bus;SF.last=l}})}
+function cmRollStep(rn){const f=cmFilm,s=f.sh[f.i];if(f.last&&rn-f.last>700){cmWrap(false);return}const dt=f.last?Math.min(60,rn-f.last):0;f.last=rn;f.t+=dt;
+ const len=s.b-s.a,u0=f.u;f.u=Math.min(len,f.u+dt*s.r);cmFoley(f,s.a+u0,s.a+f.u);const q=len?f.u/len:1,t=s.a+f.u;let sp=s.sp;
+ if(!sp.p&&!sp.fix){const g=cmFocus(f.tk,t);sp=Object.assign({},sp,{a:sp.a+s.dr*.16*(q-.5),z:sp.z*(1+.12*q*(s.r<.5?1.3:.6))});if(sp.v!=='wide'&&sp.v!=='diorama'){s.tg=s.tg?s.tg.lerp(g.c,1-Math.exp(-dt/140)):g.c.clone();sp.tg=s.tg.clone()}}
+ const pr=rend.getPixelRatio(),H=rend.getDrawingBufferSize(new THREE.Vector2()).y,vp=rend.getViewport(new THREE.Vector4());
+ cmStage(f.tk.fr,t,sp,c=>{rend.setViewport(0,0,f.w/pr,f.h/pr);rend.setScissor(0,0,f.w/pr,f.h/pr);rend.setScissorTest(true);try{rend.render(scene,c);f.x.drawImage(cv,0,H-f.h,f.w,f.h,0,0,f.w,f.h)}finally{rend.setScissorTest(false);rend.setViewport(vp)}});
+ if(s.hold&&q>=1){const a=f.hold/s.hold;f.x.fillStyle='rgba(255,255,255,'+(a<.35?0:(a-.35)/.65)+')';f.x.fillRect(0,0,f.w,f.h)}
+ if(window.__cmFrame)window.__cmFrame(f,s,t);
+ if(!f.th&&s.r<.5&&q>.45)f.th=cmShrink(f.k,270);
+ if(q>=1){f.hold+=dt||16;if(f.hold>=(s.hold||(f.i===f.sh.length-1?350:0))){f.i++;f.u=0;f.hold=0;if(f.i>=f.sh.length)cmWrap(true)}}}
+function cmWrap(keep){const f=cmFilm;cmFilm=null;if(!f)return;const th=f.th||cmShrink(f.k,270);
+ f.r.onstop=()=>{if(f.au)try{DM.master.disconnect(f.au.mx)}catch(e){}if(!keep||!f.ch.length)return;const blob=new Blob(f.ch,{type:f.mt.split(';')[0]});cmBlob(th,'image/jpeg',.8).then(thumb=>cmPut({id:cmId(),t:Date.now(),kind:'clip',ev:f.tk.ev,tag:cmName(f.tk),v:'replay',hype:f.tk.hype,blob,thumb,dur:Math.round(f.t/1000)}))};
+ try{f.r.stop()}catch(e){}}
+const cmName=tk=>(tk.ev==='sun'||tk.ev==='combo')&&tk.lines>1?(['','','DOUBLE!','TRIPLE!'][tk.lines]||tk.lines+' LINES!'):CMTAG[tk.ev]||'';
+
+/* the shoot: one small job per frame, after the moment, never in the middle of it */
+function cmShootTake(tk,o){o=o||{};cmJobs.push(...cmPlan(tk),()=>{const B=tk.cand.sort((a,b)=>b.s-a.s);if(!B.length)return;const pick=[B[0]],two=B.find(c=>c.sp.v!==B[0].sp.v);const rp=cmHist.slice(-12).filter(k=>k.startsWith(tk.ev+':')).length;if(two&&(tk.hype>=5&&rp<4||o.again))pick.push(two);
+  const nov=c=>tk.hype+(cmHist.slice(-12).includes(tk.ev+':'+c.sp.v)?0:2),out=[];
+  if(CM.auto||o.force)pick.forEach(c=>{if(o.force||nov(c)>=4)out.push(()=>cmPhoto(tk,c.sp,tk.shotT,nov(c)))});
+  if(tk.smash&&!o.again&&(o.force||CM.auto&&!cmHist.slice(-8).includes(tk.ev+':smash')))out.push(()=>cmPhoto(tk,tk.smash,tk.peak+(tk.smash.end-tk.peak)*.62,tk.hype+1));
+  if((CM.clips||o.again)&&!o.still&&(o.again||(cmFps<45&&_pn()-cmClipT>(tk.hype<5?30000:tk.ev===cmClipE?18000:5000))))out.push(()=>cmRoll(tk));cmJobs.unshift(...out)})}
+/* before the normal picture is drawn: whatever happens here is painted over, the player never sees it */
+function cmPre(rn){if(cmPrevT)cmFps+=(Math.min(200,rn-cmPrevT)-cmFps)*.03;cmPrevT=rn;if(intro!==2||document.hidden||cmUI)return;
+ if(cmFilm){try{cmRollStep(rn)}catch(e){cmWrap(false)}return}
+ if(cmJobs.length){const j=cmJobs.shift();try{j()}catch(e){if(window.__cmFrame)console.error('cm',e.stack)}}}
+function cmEnd(mo,rn){if(mo.hype<2||!mo.ev||rn-(cmLast_[mo.ev]||-1e9)<(mo.hype>=5?0:mo.suns?6000:14000))return;const tk=cmTake(mo);if(!tk)return;cmLast_[mo.ev]=rn;cmWait.push(tk);if(cmWait.length>2){let w=0;cmWait.forEach((t,i)=>{if(t.hype<cmWait[w].hype)w=i});cmWait.splice(w,1)}}
+function cmStep(rn){if(intro<2||tutOn){cmTape.length=0;cmMo=cmSun=null;cmWait.length=0;return}if(cmUI||!(CM.auto||CM.clips)&&!cmQ.length)return;cmRec1(rn);
+ const ev=cmEvNow(),h=cmHype(ev),busy=!!ev||scoring;
+ if(cnOn){const n=cnLinks.size;if(n>cmLinks&&n>=2){cmMark('chain',null,350);pieces.forEach(p=>{if(cnGroup(p.a).length)cmMo.roots.add(p.grp)})}cmLinks=n}
+ /* scoring is its own moment, even when it starts in the middle of another one */
+ if(sunRigs){if(!cmSun){cmSun=cmNewMo(rn);cmSun.suns=new Set();cmSun.pg=scoreT0+1750}
+  sunRigs.forEach(r=>{cmSun.roots.add(r.root);cmSun.suns.add(r.root)});cmSun.lines=Math.max(cmSun.lines,sunRigs.length);
+  pieces.forEach(p=>{if(p.sc||p.fly)cmSun.roots.add(p.grp);if(p.sc)cmSun.main.add(p.grp)});if(h>cmSun.hype){cmSun.ev=ev==='combo'?'combo':'sun';cmSun.hype=h}}
+ else if(cmSun){const m=cmSun;cmSun=null;cmEnd(m,rn)}
+ if(busy&&!sunRigs){if(!cmMo&&ev)cmMo=cmNewMo(rn);if(cmMo){cmMo.busy=Math.max(cmMo.busy,rn);pieces.forEach(p=>{if(p.fly||!p.done)cmMo.roots.add(p.grp)});
+   if(h>cmMo.hype&&!cmMo.pg){cmMo.ev=ev;cmMo.hype=h}}}
+ if(cmMo&&(rn-cmMo.busy>260||(rn-cmMo.t0>8800&&!(cmMo.peak&&rn<cmMo.peak+1500)))){const m=cmMo;cmMo=null;cmEnd(m,rn)}
+ /* one shoot at a time; the best two moments wait their turn */
+ if(cmWait.length&&!cmFilm&&!cmJobs.length){cmLast=cmWait.shift();cmShootTake(cmLast)}
+ if(CM.auto&&!busy&&!cmMo&&!cmSun&&!cmJobs.length&&!cmFilm&&pieces.length>=4&&rn>cmWhim){cmWhim=rn+45000+Math.random()*30000;cmNow('pretty')}
+ const i=cmQ.findIndex(q=>rn>=q.at);if(i>=0){const q=cmQ.splice(i,1)[0];cmNow(q.ev)}}
+const cmLast_={};
+/* a photo of right now */
+function cmNow(ev){if(csOn||!cmTape.length)return;const f=cmTape[cmTape.length-1],roots=new Set(pieces.map(p=>p.grp));f.c=new Map();roots.forEach(r=>{const c=cmCen(f,r);if(c)f.c.set(r,c)});
+ cmShootTake({fr:[f,f],roots,suns:new Set(),shotT:f.t,hero:pieces.length?pieces[Math.random()*pieces.length|0].grp:null,peak:f.t,ev,hype:2,lines:0,used:[]},{force:ev==='snap',still:true})}
 
 /* camera roll */
-function cmFlash(rec){const f=$n('cmf');f.textContent=(rec.kind==='clip'?'🎬 ':'📸 ')+(CMTAG[rec.ev]||'');f.classList.remove('on');void f.offsetWidth;f.classList.add('on')}
-function cmSync(){$n('cmA').textContent='Auto photos: '+(CM.auto?'on':'off');$n('cmV').textContent='Clips: '+(CM.clips?'on':'off');$n('cmZ').textContent='Size: '+(CM.big?'Poster 4K':'Phone')}
+function cmFlash(rec){const f=$n('cmf');f.textContent=(rec.kind==='clip'?'🎬 ':'📸 ')+(rec.tag||CMTAG[rec.ev]||'');f.classList.remove('on');void f.offsetWidth;f.classList.add('on')}
+function cmSync(){$n('cmL').style.display=cmLast?'':'none';$n('cmK').style.display=cmList.some(r=>r.fav)?'':'none';$n('cmA').textContent='Auto photos: '+(CM.auto?'on':'off');$n('cmV').textContent='Clips: '+(CM.clips?'on':'off');$n('cmZ').textContent='Size: '+(CM.big?'Poster 4K':'Phone')}
 function cmFree(){cmURLs.forEach(u=>URL.revokeObjectURL(u));cmURLs=[]}
 const cmURL=b=>{const u=URL.createObjectURL(b);cmURLs.push(u);return u};
-async function cmShow(){cmFree();cmList=await cmAll();const g=$n('cmg');g.innerHTML='';
+async function cmShow(){cmFree();cmList=await cmAll();cmSync();const g=$n('cmg');g.innerHTML='';
  if(!cmList.length){g.innerHTML='<p class="cme">Nothing yet. Play, or long-press the camera button for cinematic mode, and the cameraman will catch the big moments.</p>';return}
  cmList.forEach((r,i)=>{const d=document.createElement('button');d.className='cmt';if(r.thumb){const im=new Image();im.src=cmURL(r.thumb);d.append(im)}
-  const t=document.createElement('span');t.className='tag';t.textContent=(r.kind==='clip'?'▶ ':'')+(CMTAG[r.ev]||r.ev)+(r.kind==='clip'&&r.dur?' '+r.dur+'s':'');d.append(t);
+  const t=document.createElement('span');t.className='tag';t.textContent=(r.kind==='clip'?'▶ ':'')+(r.tag||CMTAG[r.ev]||r.ev)+(r.kind==='clip'&&r.dur?' '+r.dur+'s':'');d.append(t);
   if(r.fav){const s=document.createElement('span');s.className='fav';s.textContent='★';d.append(s)}d.onclick=()=>cmView(i);g.append(d)})}
 function cmView(i){cmCur=(i+cmList.length)%cmList.length;const r=cmList[cmCur],m=$n('cmvm');m.innerHTML='';
  if(r.kind==='clip'){const v=document.createElement('video');v.src=cmURL(r.blob);v.controls=v.loop=v.autoplay=v.muted=v.playsInline=true;v.setAttribute('playsinline','');m.append(v)}
@@ -3057,14 +3154,16 @@ function cmView(i){cmCur=(i+cmList.length)%cmList.length;const r=cmList[cmCur],m
 function cmFile(r){const ty=r.blob.type||'',ext=ty.includes('png')?'png':ty.includes('mp4')?'mp4':ty.includes('webm')?'webm':'jpg';return new File([r.blob],'tic-tac-tower-'+(r.ev||'shot')+'-'+r.id+'.'+ext,{type:ty})}
 function cmDl(r){const f=cmFile(r),a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},3000)}
 async function cmShare(r){const f=cmFile(r);if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:'Tic Tac Tower'})}catch(e){}}else cmDl(r)}
-function cmOpenUI(){cmUI=true;cmQ.length=0;if(cmRec)cmRecStop(cmRecMax>=3);cmSync();$n('cmr').classList.add('on');cmShow()}
+function cmOpenUI(){cmUI=true;cmQ.length=0;if(cmFilm)cmWrap(false);cmSync();$n('cmr').classList.add('on');cmShow()}
 function cmCloseUI(){cmUI=false;$n('cmv').classList.remove('on');$n('cmr').classList.remove('on');$n('cmvm').innerHTML='';cmFree()}
 $n('mnP').onclick=()=>{closeMn();cmOpenUI()};
 $n('cmX').onclick=cmCloseUI;
 $n('cmA').onclick=()=>{CM.auto=!CM.auto;cmSave();cmSync()};
 $n('cmV').onclick=()=>{CM.clips=!CM.clips;cmSave();cmSync()};
 $n('cmZ').onclick=()=>{CM.big=!CM.big;cmSave();cmSync()};
-$n('cmS').onclick=()=>{cmCloseUI();cmQ.push({at:performance.now()+120,ev:'snap',hype:2})};
+$n('cmS').onclick=()=>{cmCloseUI();cmQ.push({at:_pn()+120,ev:'snap',hype:2})};
+$n('cmL').onclick=()=>{const tk=cmLast;if(!tk)return;cmCloseUI();cmJobs.length=0;cmShootTake(tk,{again:true,force:true})};
+$n('cmK').onclick=async()=>{const fs=cmList.filter(r=>r.fav).slice(0,20).map(cmFile);if(!fs.length)return;if(navigator.canShare&&navigator.canShare({files:fs})){try{await navigator.share({files:fs,title:'Tic Tac Tower'})}catch(e){}}else cmList.filter(r=>r.fav).forEach((r,i)=>setTimeout(()=>cmDl(r),i*400))};
 $n('cmvX').onclick=()=>{$n('cmv').classList.remove('on');$n('cmvm').innerHTML='';if(cmDirty){cmDirty=false;cmShow()}};
 $n('cmvP').onclick=()=>cmView(cmCur-1);$n('cmvN').onclick=()=>cmView(cmCur+1);
 $n('cmvH').onclick=()=>cmShare(cmList[cmCur]);$n('cmvD').onclick=()=>cmDl(cmList[cmCur]);
