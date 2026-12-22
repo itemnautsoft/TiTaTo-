@@ -139,7 +139,7 @@ body.tut #c{filter:none!important}
 <div id="cfb">✓</div>
 <div id="mnu"><div id="mnb"><h3>Menu</h3><button id="mnR">New game</button><button id="mnT">Tutorial</button><button id="mnM">Music: track</button><button id="mnS">Sounds: on</button><button id="mnK">Compose</button><button id="mnD">Dark mode: off</button><button id="mnC">Colors</button><button id="mnP">Camera roll</button><button id="mnF">Move confirm: off</button><button id="mnN">Mode: classic</button><button id="mnX">Close</button></div></div>
 <div id="cmf"></div><div id="cmr"><div id="cmh"><b>Camera roll</b><button id="cmS">📸 Snap now</button><button id="cmA"></button><button id="cmV"></button><button id="cmZ"></button></div><button id="cmX">✕</button><div id="cmg"></div><div id="cmv"><div id="cmvm"></div><div id="cmvb"><button id="cmvP">‹</button><button id="cmvK">☆ Keep</button><button id="cmvH">Share</button><button id="cmvD">Save</button><button id="cmvR">Delete</button><button id="cmvN">›</button><button id="cmvX">✕</button></div></div></div><div id="cs"><div id="cst"></div><div id="csp"><div class="row"><button id="csO" class="on">O</button><button id="csX">X</button></div><div class="row"><button id="csP" class="on">Primary</button><button id="csS">Secondary</button></div><label>Hue</label><input type="range" id="csH" min="0" max="360"><label>Saturation</label><input type="range" id="csA" min="0" max="100"><label>Brightness</label><input type="range" id="csL" min="10" max="100"><button id="csd">Done</button></div></div>
-<div id="ver">ver.0.46</div>
+<div id="ver">ver.0.47</div>
 <header><div id="st"></div><div id="sw"></div><button id="rs" aria-label="Restart">↻</button><button id="mu" aria-label="Music" aria-pressed="true">♪</button></header>
 <canvas id="c"></canvas>
 <canvas id="pan" width="440" height="340"></canvas>
@@ -1456,7 +1456,7 @@ function drawQR(c,u){const q=new QRC(-1,1);q.addData(u);q.make();const n=q.getMo
 function showQR(){drawQR(document.getElementById('qrc'),location.href.split('#')[0].split('?')[0]);document.getElementById('qro').classList.add('on')}
 document.getElementById('qro').addEventListener('click',()=>document.getElementById('qro').classList.remove('on'));
 /* ---------- online play (2 phones, PeerJS) ---------- */
-const BUILD='0.46',net={on:false,me:0,conn:null,peer:null,q:[],start:false,inn:false};
+const BUILD='0.47',net={on:false,me:0,conn:null,peer:null,q:[],start:false,inn:false};
 const $n=i=>document.getElementById(i),nSt=t=>{$n('nts').textContent=t||''};
 const snap=()=>g.join('')+'|'+mvd+'|'+turn+'|'+pieces.length+'|'+lockT+'|'+CH+'|'+FL+'|'+pieces.filter(p=>p.sh).length;
 const _pl=place,_df=doFlick,_dr=doRot,_rs=reset,_tc=toggleCpu,_pp=pickPiece;
@@ -2093,10 +2093,10 @@ const xG=(()=>{const th=.65,L=.575,w=.12,cr=(u,v)=>u[0]*v[1]-u[1]*v[0],
  const g=new THREE.ExtrudeGeometry(new THREE.Shape(pts.map(p=>new THREE.Vector2(p[0],p[1]))),{depth:.09,bevelEnabled:false});g.rotateX(-PI/2);g.translate(0,-.045,0);return g})();
 const ringE=new THREE.EdgesGeometry(ringG,35),xE=new THREE.EdgesGeometry(xG,20);
 const eyeC={};
-function eyesTex(type,ang,ev){ev=ev|0;const cls=ang==='c',key=(DARK?'d':'')+type+(cls?'c':ang?'a':'')+ev;if(eyeC[key])return eyeC[key];const c=document.createElement('canvas'),h=type?232:128,ry=type?77:57;c.width=256;c.height=h;const x=c.getContext('2d');
+function eyesTex(type,ang,ev){ev=ev|0;const cls=ang==='c',key=(DARK?'d':'')+type+(cls?'c':ang?'a':'')+ev;if(eyeC[key])return eyeC[key];const c=document.createElement('canvas'),h=128,ry=54;c.width=256;c.height=h;const x=c.getContext('2d');
  x.lineWidth=9;x.strokeStyle='#000';x.lineCap='round';[78,178].forEach((cx,i)=>{if(cls){x.lineWidth=12;x.beginPath();x.arc(cx,h/2-16,42,.18*PI,.82*PI);x.stroke();return}
-  x.fillStyle='#fff';x.beginPath();x.ellipse(cx,h/2,50,ry,0,0,7);x.fill();x.stroke();
-  const inw=i?-1:1,pr=(type?21:19)*(ang?1:ev===3?.6:ev===4?1.35:1),px=cx+inw*(ang?8:ev===1?6:12),py=h/2+(ang?14:ev===1?-ry*.38:ev===2?ry*.3:7);
+  x.fillStyle='#fff';x.beginPath();x.ellipse(cx,h/2,48,ry,0,0,7);x.fill();x.stroke();
+  const inw=i?-1:1,pr=15*(ang?1.1:ev===3?.75:ev===4?1.4:1),px=cx+inw*(ang?14:ev===1?10:22),py=h/2+(ang?14:ev===1?-ry*.42:ev===2?ry*.3:-6);
   x.fillStyle='#000';x.beginPath();x.arc(px,py,pr,0,7);x.fill();
   if(ev===4&&!ang){x.fillStyle='#fff';x.beginPath();x.arc(px-pr*.35,py-pr*.35,pr*.32,0,7);x.fill()}
   if(ev===2&&!ang){const ly=h/2-ry*.1;x.save();x.globalCompositeOperation='destination-out';x.fillRect(cx-60,0,120,ly);x.restore();x.lineWidth=11;x.beginPath();x.moveTo(cx-50,ly);x.lineTo(cx+50,ly);x.stroke();x.lineWidth=9}
@@ -2111,34 +2111,58 @@ function setDark(on){DARK=on;if(on)document.documentElement.setAttribute('data-t
 function limbG(a,b,r,mat,par,ol,endM,endS){const g=new THREE.Group();g.position.set(...a);par.add(g);const v=new THREE.Vector3(b[0]-a[0],b[1]-a[1],b[2]-a[2]),len=v.length();
  const m=mk(new THREE.CylinderGeometry(r,r,len,6),mat,g,[v.x/2,v.y/2,v.z/2],null,ol,1.7);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),v.clone().normalize());
  if(endM)mk(SG,endM,g,[v.x,v.y,v.z],endS,ol);return g}
-/* vinyl-toy pieces (ver.0.39, from itemnaut's pink O / blue X designs): cream body, accent shorts, legs and shoes, sign with a black top */
-const VS=.56,R=v=>v*VS;
-const oRingG=(()=>{const sh=new THREE.Shape();sh.absarc(0,0,R(.56),0,PI*2,false);const h=new THREE.Path();h.absarc(0,0,R(.22),0,PI*2,true);sh.holes.push(h);
- const g=new THREE.ExtrudeGeometry(sh,{depth:R(.22),bevelEnabled:false,curveSegments:32});g.rotateX(-PI/2);g.translate(0,-R(.11),0);return g})(),oRingE=new THREE.EdgesGeometry(oRingG,30);
-const xBarG=new THREE.BoxGeometry(R(1.18),R(.2),R(.32)),xBarE=new THREE.EdgesGeometry(xBarG);
-function makePiece(type,ghost){
- const f=c=>new THREE.MeshToonMaterial({color:c,gradientMap:GM,transparent:ghost,opacity:ghost?.5:1});
- const w=f(0xffffff),k=f(0x1a1a1a),bk=f(0x18181b),oo=new THREE.LineBasicMaterial({color:0,transparent:ghost,opacity:ghost?.5:1}),o=new THREE.MeshBasicMaterial({visible:false,color:0,side:THREE.BackSide,transparent:ghost,opacity:ghost?.5:1}),
+/* pieces rebuilt from itemnaut's turnaround sketch (ver.0.47). O: ball body, low bowl shorts, fat ring, domed shoes with a sole line.
+   X: tall square post, square shorts, chunky X slab, faceted wedge shoes. Both hold the sign up on bent arms, and everything is inked. */
+const VS=.52,R=v=>v*VS;
+const M4=(x,y,z,sx=1,sy=1,sz=1,ry=0)=>new THREE.Matrix4().compose(new THREE.Vector3(R(x),R(y),R(z)),new THREE.Quaternion().setFromEuler(new THREE.Euler(0,ry,0)),new THREE.Vector3(sx,sy,sz));
+/* join parts [geometry, matrix, material index, edge angle] into one mesh, one ink hull, one glow hull and one set of crease lines */
+function joinG(parts){const P=[],N=[],H=[],G=[],E=[],out=new THREE.BufferGeometry();let at=0;
+ parts.slice().sort((a,b)=>(a[2]||0)-(b[2]||0)).forEach(([g0,m,mi=0,ea])=>{const g=(g0.index?g0.toNonIndexed():g0.clone()).applyMatrix4(m||new THREE.Matrix4()),p=g.attributes.position,n=g.attributes.normal,c=p.count,last=out.groups[out.groups.length-1];
+  if(last&&last.materialIndex===mi)last.count+=c;else out.addGroup(at,c,mi);at+=c;
+  const key=i=>[p.getX(i),p.getY(i),p.getZ(i)].map(v=>Math.round(v*2000)).join(),sum={};
+  for(let i=0;i<c;i++){const k=key(i),v=sum[k]||(sum[k]=[]),q=new THREE.Vector3().fromBufferAttribute(n,i);if(!v.some(w=>w.dot(q)>.98))v.push(q)}
+  for(let i=0;i<c;i++){const v=sum[key(i)],s=v.reduce((a,b)=>a.add(b),new THREE.Vector3()),l=s.length()||1,f=Math.min(1.7,v.length/l);s.divideScalar(l);
+   P.push(p.getX(i),p.getY(i),p.getZ(i));N.push(n.getX(i),n.getY(i),n.getZ(i));if(!mi){[[H,.017],[G,.05]].forEach(([A,w])=>A.push(p.getX(i)+s.x*w*f,p.getY(i)+s.y*w*f,p.getZ(i)+s.z*w*f))}}
+  if(ea){const e=new THREE.EdgesGeometry(g,ea).attributes.position.array;for(let i=0;i<e.length;i++)E.push(e[i])}});
+ const mkp=A=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(A,3));return g};
+ out.setAttribute('position',new THREE.Float32BufferAttribute(P,3));out.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));return{g:out,h:mkp(H),gl:mkp(G),e:E.length?mkp(E):null}}
+const _rv=(x,y,z)=>new THREE.Vector3(R(x),R(y),R(z));
+/* a bent arm: shoulder at the origin, round elbow, ball hand */
+const armP=(ex,ey,hx,hy,r,hr)=>[[new THREE.TubeGeometry(new THREE.CatmullRomCurve3([_rv(-Math.sign(ex)*.06,-.05,0),_rv(ex*.62,ey*.42,.01),_rv(ex,ey,.03),_rv((ex+hx)/2+ex*.06,(ey+hy)/2+.02,.04),_rv(hx,hy,.05)]),18,R(r),8,false)],[new THREE.SphereGeometry(R(hr),12,9),M4(hx,hy,.05)]];
+const wedgeG=(()=>{const A=[-.23,0,-.2],B=[.23,0,-.2],C=[.25,0,.36],D=[-.25,0,.36],E=[-.13,.3,-.13],F=[.13,.3,-.13],T=[0,.33,.17],t=[[D,C,T],[C,B,F],[C,F,T],[A,D,E],[D,T,E],[B,A,E],[B,E,F],[E,T,F],[A,B,C],[A,C,D]],g=new THREE.BufferGeometry();
+ g.setAttribute('position',new THREE.Float32BufferAttribute(t.flat(2).map(R),3));g.computeVertexNormals();return g})();
+const PG=[(()=>{/* O */const cut=PI*.7,c=1.1,uy=.55;
+  return{uy,fy:.66,hip:.25,sy:1.87,arm:[.47,1.22],
+   body:joinG([[new THREE.SphereGeometry(R(.54),24,14,0,PI*2,0,cut+.06),M4(0,c-uy,0)]]),
+   shorts:joinG([[new THREE.SphereGeometry(R(.565),24,8,0,PI*2,cut-.05,PI-cut+.05),M4(0,c-uy,0)],[new THREE.TorusGeometry(R(.565*Math.sin(cut-.05)),R(.016),5,32).rotateX(PI/2),M4(0,c-uy+.565*Math.cos(cut-.05),0),1]]),
+   arms:[-1,1].map(s=>joinG(armP(s*.33,.25,s*.21,.56,.085,.145))),
+   leg:joinG([[new THREE.CylinderGeometry(R(.11),R(.15),R(.46),12),M4(0,-.23,0)],[new THREE.SphereGeometry(R(.265),16,7,0,PI*2,0,PI/2),M4(0,-.6,.06,.95,.98,1.12)],[new THREE.CylinderGeometry(R(.265),R(.235),R(.07),20),M4(0,-.625,.06,.95,1,1.12)],[new THREE.TorusGeometry(R(.267),R(.012),4,24).rotateX(PI/2),M4(0,-.59,.06,.95,1,1.12),1]]),
+   sign:(()=>{const sh=new THREE.Shape();sh.absarc(0,0,R(.66),0,PI*2,false);const h=new THREE.Path();h.absarc(0,0,R(.27),0,PI*2,true);sh.holes.push(h);const g=new THREE.ExtrudeGeometry(sh,{depth:R(.32),bevelEnabled:false,curveSegments:36});g.rotateX(-PI/2);g.translate(0,-R(.16),0);return signG(g)})()}})(),
+ (()=>{/* X */const uy=.5;
+  return{uy,fy:.6,hip:.21,sy:2.17,arm:[.38,1.46],
+   body:joinG([[new THREE.BoxGeometry(R(.78),R(1.23),R(.78)),M4(0,1.355-uy,0),0,30]]),
+   shorts:joinG([[new THREE.BoxGeometry(R(.86),R(.3),R(.86)),M4(0,.65-uy,0),0,30]]),
+   arms:[-1,1].map(s=>joinG(armP(s*.3,.22,s*.14,.5,.08,.125))),
+   leg:joinG([[new THREE.CylinderGeometry(R(.095),R(.11),R(.4),8),M4(0,-.2,-.02)],[wedgeG,M4(0,-.6,0),0,12]]),
+   sign:(()=>{const h=.64,o=.2,d=.38,sh=new THREE.Shape(),pt=[[-h,-h],[-o,-h],[0,-h+d],[o,-h],[h,-h],[h,-o],[h-d,0],[h,o],[h,h],[o,h],[0,h-d],[-o,h],[-h,h],[-h,o],[-h+d,0],[-h,-o]];pt.forEach((p,i)=>sh[i?'lineTo':'moveTo'](R(p[0]),R(p[1])));sh.closePath();
+    const g=new THREE.ExtrudeGeometry(sh,{depth:R(.3),bevelEnabled:false});g.rotateX(-PI/2);g.translate(0,-R(.15),0);return signG(g)})()}})()];
+/* signs keep their own faces: black top and bottom, white sides */
+function signG(g){const j=joinG([[g,null,0,30]]);j.g=g;return j}
+function makePiece(type,ghost){const op={transparent:ghost,opacity:ghost?.5:1},S=PG[type],
+  f=c=>new THREE.MeshToonMaterial({color:c,gradientMap:GM,...op}),w=f(0xffffff),k=f(0x1a1a1a),bk=f(0x18181b),oo=new THREE.LineBasicMaterial({color:0,...op}),
+  o=new THREE.MeshBasicMaterial({visible:false,color:0,side:THREE.BackSide,...op}),ik=new THREE.MeshBasicMaterial({color:0,side:THREE.BackSide,...op}),
   ey=new THREE.MeshBasicMaterial({map:null,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,opacity:ghost?.5:1});
- const root=new THREE.Group(),up=new THREE.Group(),face=new THREE.Group(),feet=[],arms=[];let sym=null;up.add(face);root.add(up);root.rotation.order='YXZ';
- const uy=R(.62),fy=R(.86),ev=ghost?0:Math.random()*5|0;up.position.y=uy;
- [-1,1].forEach(s=>{const lg=limbG([s*R(.24),fy,0],[s*R(.24),R(.2),0],R(.105),k,root,o,k,[R(.17),R(.13),R(.22)]);feet.push(lg)});
- if(!type){
-  mk(new THREE.SphereGeometry(R(.54),18,10,0,PI*2,PI*.48,PI*.52),k,up,[0,R(.34),0],null,o);
-  mk(new THREE.TorusGeometry(R(.54),R(.045),6,24),k,up,[0,R(.34),0]).rotation.x=PI/2;
-  mk(new THREE.SphereGeometry(R(.52),18,10,0,PI*2,0,PI*.52),w,face,[0,R(.34),0],null,o);
-  const d=new THREE.Mesh(new THREE.SphereGeometry(R(.528),12,6,PI/2-.62,1.24,.7,.62),ey);d.position.set(0,R(.34),0);face.add(d);
-  [-1,1].forEach(s=>arms.push(limbG([s*R(.46),R(.5),0],[s*R(.62),R(.88),R(.04)],R(.075),w,up,o,w,[R(.105),R(.105),R(.105)])));
-  const rg=new THREE.Mesh(oRingG,[bk,w]);rg.position.set(0,R(1),0);up.add(rg);rg.add(new THREE.LineSegments(oRingE,oo));sym=rg}
- else{
-  const sb=new THREE.BoxGeometry(R(.66),R(.38),R(.5)),sht=mk(sb,k,up,[0,R(.08),0],null,o);sht.add(new THREE.LineSegments(new THREE.EdgesGeometry(sb),oo));
-  mk(new THREE.BoxGeometry(R(.7),R(.06),R(.54)),k,up,[0,R(.27),0]);
-  const tb=new THREE.BoxGeometry(R(.62),R(.96),R(.48)),tor=mk(tb,w,face,[0,R(.74),0],null,o);tor.add(new THREE.LineSegments(new THREE.EdgesGeometry(tb),oo));
-  const d=new THREE.Mesh(new THREE.PlaneGeometry(R(.46),R(.42)),ey);d.position.set(0,R(.94),R(.242));face.add(d);
-  [-1,1].forEach(s=>arms.push(limbG([s*R(.3),R(.9),0],[s*R(.5),R(1.24),R(.04)],R(.072),w,up,o,w,[R(.1),R(.1),R(.1)])));
-  const xs=new THREE.Group();[-PI/4,PI/4].forEach(a=>{const b=new THREE.Mesh(xBarG,[w,w,bk,w,w,w]);b.rotation.y=a;b.add(new THREE.LineSegments(xBarE,oo));xs.add(b)});xs.position.set(0,R(1.36),0);up.add(xs);sym=xs}
+ const root=new THREE.Group(),up=new THREE.Group(),face=new THREE.Group(),feet=[],arms=[],ev=ghost?0:Math.random()*5|0;up.add(face);root.add(up);root.rotation.order='YXZ';up.position.y=R(S.uy);
+ const put=(J,mt,par,pos)=>{const m=new THREE.Mesh(J.g,mt);if(pos)m.position.set(...pos.map(R));const h=new THREE.Mesh(J.h,ik),gl=new THREE.Mesh(J.gl,o);h.renderOrder=ghost?1:0;m.add(h,gl);if(J.e)m.add(new THREE.LineSegments(J.e,oo));par.add(m);return m};
+ [-1,1].forEach((s,i)=>{const lg=new THREE.Group();lg.position.set(s*R(S.hip),R(S.fy),0);put(S.leg,[k,bk],lg).rotation.y=s*.28;root.add(lg);feet.push(lg);
+  const ar=new THREE.Group();ar.position.set(s*R(S.arm[0]),R(S.arm[1]-S.uy),0);put(S.arms[i],w,ar);(type?face:up).add(ar);arms.push(ar)});
+ put(S.shorts,[k,bk],type?face:up);/* the X is square, so shorts and arms turn with the post */put(S.body,w,face);
+ if(!type){const d=new THREE.Mesh(new THREE.SphereGeometry(R(.55),16,8,PI/2-.66,1.32,1.15,.66),ey);d.position.y=R(1.1-S.uy);face.add(d)}
+ else{const d=new THREE.Mesh(new THREE.PlaneGeometry(R(.66),R(.33)),ey);d.position.set(0,R(1.51-S.uy),R(.393));face.add(d)}
+ const sym=put(S.sign,[bk,w],up,[0,S.sy-S.uy,0]);
  ey.map=eyesTex(type,0,ev);
- root.userData={up,face,feet,arms,sym,fy,uy,ev,sy0:sym.position.y,ph0:Math.random()*9,dh:ghost?0:(Math.random()-.5)*16,dl:ghost?0:(Math.random()-.5)*.08,all:[w,k,o,ey,oo,bk],type,mode:Math.random()*8|0,spd:.8+Math.random()*.6};if(!ghost)root.traverse(c=>{if(c.isMesh&&c.material!==o&&c.material!==ey&&c.material!==oo){c.castShadow=c.receiveShadow=true}});paint(root);return root}
+ root.userData={up,face,feet,arms,sym,fy:R(S.fy),uy:R(S.uy),ev,sy0:sym.position.y,ph0:Math.random()*9,dh:ghost?0:(Math.random()-.5)*16,dl:ghost?0:(Math.random()-.5)*.08,all:[w,k,o,ey,oo,bk,ik],type,mode:Math.random()*8|0,spd:.8+Math.random()*.6};
+ if(!ghost)root.traverse(c=>{if(c.isMesh&&c.material!==o&&c.material!==ey&&c.material!==ik)c.castShadow=c.receiveShadow=true});paint(root);return root}
 function paint(g){const u=g.userData;u.all[0].color.set(pcol(u.type,0));u.all[1].color.set(pcol(u.type,1));if(u.dh||u.dl){u.all[0].color.offsetHSL(0,0,u.dl*.35);u.all[1].color.offsetHSL(u.dh/360,0,u.dl)}}
 function idle(g,tt,type){const u=g.userData,sp=u.spd,m=((u.mode+Math.floor(tt/9+(u.ph0||0)))%8+8)%8,s=Math.sin(tt*1.3*sp),d=Math.sin(tt*5*sp);
  let sh=0,lean=0,bob=0,sq=1,yaw=Math.sin(tt*.4)*.25,look=Math.sin(tt*.55)*.9+Math.sin(tt*1.9)*.15,lift=s,amp=.04,both=0,swz=0;
@@ -2150,7 +2174,7 @@ function idle(g,tt,type){const u=g.userData,sp=u.spd,m=((u.mode+Math.floor(tt/9+
  else if(m===5){const w=Math.sin(tt*3.2*sp);swz=w*.45;lean=w*.09;bob=Math.abs(w)*.03;lift=w;amp=.05}/* sign wave */
  else if(m===6){const q=Math.floor(tt*2.4*sp);look=((q%4)-1.5)*.5;yaw=(q>>1)%2?.3:-.3;bob=(q%2)*.035;lift=q%2?1:-1;amp=.03}/* robot */
  else{const w=Math.sin(tt*3*sp);sh=w*.09;lean=-w*.1;lift=w;amp=.06;yaw=w*.2}/* side step */
- const w=1/Math.sqrt(sq);u.up.position.set(sh,u.uy+bob,0);u.up.rotation.set(Math.sin(tt*.8)*.04,0,lean);u.up.scale.set(w,sq,w);u.face.rotation.y=look;
+ const w=1/Math.sqrt(sq);u.up.position.set(sh,u.uy+bob,0);u.up.rotation.set(Math.sin(tt*.8)*.04,0,lean);u.up.scale.set(w,sq,w);u.face.rotation.y=look*(type?.55:1);
  u.feet[0].position.y=u.fy+(both?both*.07:Math.max(0,lift)*amp);u.feet[1].position.y=u.fy+(both?both*.07:Math.max(0,-lift)*amp);
  if(u.sym&&u.sy0!=null){u.sym.rotation.set(0,0,swz);u.sym.position.set(0,u.sy0,0)}
  return az+yaw}
