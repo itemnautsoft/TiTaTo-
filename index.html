@@ -139,7 +139,7 @@ body.tut #c{filter:none!important}
 <div id="cfb">✓</div>
 <div id="mnu"><div id="mnb"><h3>Menu</h3><button id="mnR">New game</button><button id="mnT">Tutorial</button><button id="mnM">Music: track</button><button id="mnS">Sounds: on</button><button id="mnK">Compose</button><button id="mnD">Dark mode: off</button><button id="mnC">Colors</button><button id="mnP">Camera roll</button><button id="mnF">Move confirm: off</button><button id="mnN">Mode: classic</button><button id="mnX">Close</button></div></div>
 <div id="cmf"></div><div id="cmr"><div id="cmh"><b>Camera roll</b><button id="cmS">📸 Snap now</button><button id="cmA"></button><button id="cmV"></button><button id="cmZ"></button></div><button id="cmX">✕</button><div id="cmg"></div><div id="cmv"><div id="cmvm"></div><div id="cmvb"><button id="cmvP">‹</button><button id="cmvK">☆ Keep</button><button id="cmvH">Share</button><button id="cmvD">Save</button><button id="cmvR">Delete</button><button id="cmvN">›</button><button id="cmvX">✕</button></div></div></div><div id="cs"><div id="cst"></div><div id="csp"><div class="row"><button id="csO" class="on">O</button><button id="csX">X</button></div><div class="row"><button id="csP" class="on">Primary</button><button id="csS">Secondary</button></div><label>Hue</label><input type="range" id="csH" min="0" max="360"><label>Saturation</label><input type="range" id="csA" min="0" max="100"><label>Brightness</label><input type="range" id="csL" min="10" max="100"><button id="csd">Done</button></div></div>
-<div id="ver">ver.0.48</div>
+<div id="ver">ver.0.49</div>
 <header><div id="st"></div><div id="sw"></div><button id="rs" aria-label="Restart">↻</button><button id="mu" aria-label="Music" aria-pressed="true">♪</button></header>
 <canvas id="c"></canvas>
 <canvas id="pan" width="440" height="340"></canvas>
@@ -1456,7 +1456,7 @@ function drawQR(c,u){const q=new QRC(-1,1);q.addData(u);q.make();const n=q.getMo
 function showQR(){drawQR(document.getElementById('qrc'),location.href.split('#')[0].split('?')[0]);document.getElementById('qro').classList.add('on')}
 document.getElementById('qro').addEventListener('click',()=>document.getElementById('qro').classList.remove('on'));
 /* ---------- online play (2 phones, PeerJS) ---------- */
-const BUILD='0.48',net={on:false,me:0,conn:null,peer:null,q:[],start:false,inn:false};
+const BUILD='0.49',net={on:false,me:0,conn:null,peer:null,q:[],start:false,inn:false};
 const $n=i=>document.getElementById(i),nSt=t=>{$n('nts').textContent=t||''};
 const snap=()=>g.join('')+'|'+mvd+'|'+turn+'|'+pieces.length+'|'+lockT+'|'+CH+'|'+FL+'|'+pieces.filter(p=>p.sh).length;
 const _pl=place,_df=doFlick,_dr=doRot,_rs=reset,_tc=toggleCpu,_pp=pickPiece;
@@ -2135,7 +2135,7 @@ const PG=[(()=>{/* O */const cut=PI*.7,c=1.154,uy=.55;/* ball 10% bigger (ver.0.
   return{uy,fy:.66,hip:.25,sy:1.98,arm:[.517,1.32],
    body:joinG([[new THREE.SphereGeometry(R(.594),24,14,0,PI*2,0,cut+.06),M4(0,c-uy,0)]]),
    shorts:joinG([[new THREE.SphereGeometry(R(.6215),24,8,0,PI*2,cut-.05,PI-cut+.05),M4(0,c-uy,0)],[new THREE.TorusGeometry(R(.6215*Math.sin(cut-.05)),R(.016),5,32).rotateX(PI/2),M4(0,c-uy+.6215*Math.cos(cut-.05),0),1]]),
-   arms:[-1,1].map(s=>joinG(armP(s*.3,.25,s*.165,.56,.085,.145))),
+   arms:[-1,1].map(s=>joinG(armP(s*.27,.225,s*.1485,.504,.085,.145))),
    leg:joinG([[new THREE.CylinderGeometry(R(.11),R(.15),R(.46),12),M4(0,-.23,0)],[new THREE.SphereGeometry(R(.265),16,7,0,PI*2,0,PI/2),M4(0,-.6,.06,.95,.98,1.12)],[new THREE.CylinderGeometry(R(.265),R(.235),R(.07),20),M4(0,-.625,.06,.95,1,1.12)],[new THREE.TorusGeometry(R(.267),R(.012),4,24).rotateX(PI/2),M4(0,-.59,.06,.95,1,1.12),1]]),
    sign:(()=>{const sh=new THREE.Shape();sh.absarc(0,0,R(.66),0,PI*2,false);const h=new THREE.Path();h.absarc(0,0,R(.27),0,PI*2,true);sh.holes.push(h);const g=new THREE.ExtrudeGeometry(sh,{depth:R(.32),bevelEnabled:false,curveSegments:36});g.rotateX(-PI/2);g.translate(0,-R(.16),0);return signG(g)})()}})(),
  (()=>{/* X */const uy=.5;
