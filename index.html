@@ -139,7 +139,7 @@ body.tut #c{filter:none!important}
 <div id="cfb">✓</div>
 <div id="mnu"><div id="mnb"><h3>Menu</h3><button id="mnR">New game</button><button id="mnT">Tutorial</button><button id="mnM">Music: track</button><button id="mnS">Sounds: on</button><button id="mnK">Compose</button><button id="mnD">Dark mode: off</button><button id="mnC">Colors</button><button id="mnP">Camera roll</button><button id="mnF">Move confirm: off</button><button id="mnN">Mode: classic</button><button id="mnX">Close</button></div></div>
 <div id="cmf"></div><div id="cmr"><div id="cmh"><b>Camera roll</b><button id="cmS">📸 Snap now</button><button id="cmL">🎬 Film it again</button><button id="cmK">★ Share kept</button><button id="cmA"></button><button id="cmV"></button><button id="cmZ"></button></div><button id="cmX">✕</button><div id="cmg"></div><div id="cmv"><div id="cmvm"></div><div id="cmvb"><button id="cmvP">‹</button><button id="cmvK">☆ Keep</button><button id="cmvH">Share</button><button id="cmvD">Save</button><button id="cmvR">Delete</button><button id="cmvN">›</button><button id="cmvX">✕</button></div></div></div><div id="cs"><div id="cst"></div><div id="csp"><div class="row"><button id="csO" class="on">O</button><button id="csX">X</button></div><div class="row"><button id="csP" class="on">Primary</button><button id="csS">Secondary</button></div><label>Hue</label><input type="range" id="csH" min="0" max="360"><label>Saturation</label><input type="range" id="csA" min="0" max="100"><label>Brightness</label><input type="range" id="csL" min="10" max="100"><button id="csd">Done</button></div></div>
-<div id="ver">ver.0.53</div>
+<div id="ver">ver.0.54</div>
 <header><div id="st"></div><div id="sw"></div><button id="rs" aria-label="Restart">↻</button><button id="mu" aria-label="Music" aria-pressed="true">♪</button></header>
 <canvas id="c"></canvas>
 <canvas id="pan" width="440" height="340"></canvas>
@@ -1467,7 +1467,7 @@ function drawQR(c,u){const q=new QRC(-1,1);q.addData(u);q.make();const n=q.getMo
 function showQR(){drawQR(document.getElementById('qrc'),location.href.split('#')[0].split('?')[0]);document.getElementById('qro').classList.add('on')}
 document.getElementById('qro').addEventListener('click',()=>document.getElementById('qro').classList.remove('on'));
 /* ---------- online play (2 phones, PeerJS) ---------- */
-const BUILD='0.53',net={on:false,me:0,conn:null,peer:null,q:[],start:false,inn:false};
+const BUILD='0.54',net={on:false,me:0,conn:null,peer:null,q:[],start:false,inn:false};
 const $n=i=>document.getElementById(i),nSt=t=>{$n('nts').textContent=t||''};
 const snap=()=>g.join('')+'|'+mvd+'|'+turn+'|'+pieces.length+'|'+lockT+'|'+CH+'|'+FL+'|'+pieces.filter(p=>p.sh).length;
 const _pl=place,_df=doFlick,_dr=doRot,_rs=reset,_tc=toggleCpu,_pp=pickPiece;
@@ -2142,19 +2142,25 @@ const _rv=(x,y,z)=>new THREE.Vector3(R(x),R(y),R(z));
 const armP=(ex,ey,hx,hy,r,hr)=>[[new THREE.TubeGeometry(new THREE.CatmullRomCurve3([_rv(-Math.sign(ex)*.06,-.05,0),_rv(ex*.62,ey*.42,.01),_rv(ex,ey,.03),_rv((ex+hx)/2+ex*.06,(ey+hy)/2+.02,.04),_rv(hx,hy,.05)]),18,R(r),8,false)],[new THREE.SphereGeometry(R(hr),12,9),M4(hx,hy,.05)]];
 const wedgeG=(()=>{const A=[-.23,0,-.2],B=[.23,0,-.2],C=[.25,0,.36],D=[-.25,0,.36],E=[-.13,.3,-.13],F=[.13,.3,-.13],T=[0,.33,.17],t=[[D,C,T],[C,B,F],[C,F,T],[A,D,E],[D,T,E],[B,A,E],[B,E,F],[E,T,F],[A,B,C],[A,C,D]],g=new THREE.BufferGeometry();
  g.setAttribute('position',new THREE.Float32BufferAttribute(t.flat(2).map(R),3));g.computeVertexNormals();return g})();
+/* legs that never come off (ver.0.54): a one-unit tube from the shoe to a hip buried inside the body, stretched to fit just before every draw */
+const legG=(a,b,n)=>joinG([[new THREE.CylinderGeometry(R(a),R(b),1,n),M4(0,.5/VS,0)]]);
+const _lA=new THREE.Vector3(),_lH=new THREE.Vector3(),_lY=new THREE.Vector3(0,1,0);
+function legFit(u){u.up.updateMatrix();u.feet.forEach((f,i)=>{const t=u.thigh[i];f.updateMatrix();t.visible=f.visible;
+ _lA.copy(u.ank).applyMatrix4(f.matrix);_lH.copy(u.hips[i]).applyMatrix4(u.up.matrix);t.position.copy(_lA);_lH.sub(_lA);const L=Math.max(.02,_lH.length()),w=Math.max(.8,Math.min(1.12,Math.sqrt(u.leg0/L)));
+ t.quaternion.setFromUnitVectors(_lY,_lH.divideScalar(L));t.scale.set(w,L,w)})}
 const PG=[(()=>{/* O */const cut=PI*.7,c=1.154,uy=.55;/* ball 10% bigger (ver.0.48), feet where they were */
-  return{uy,fy:.66,hip:.25,sy:1.98,arm:[.517,1.32],
+  return{uy,fy:.66,hip:.25,hy:.8,ank:[0,-.46,0],thigh:legG(.11,.15,12),sy:1.98,arm:[.517,1.32],
    body:joinG([[new THREE.SphereGeometry(R(.594),24,14,0,PI*2,0,cut+.06),M4(0,c-uy,0)]]),
    shorts:joinG([[new THREE.SphereGeometry(R(.6215),24,8,0,PI*2,cut-.05,PI-cut+.05),M4(0,c-uy,0)],[new THREE.TorusGeometry(R(.6215*Math.sin(cut-.05)),R(.016),5,32).rotateX(PI/2),M4(0,c-uy+.6215*Math.cos(cut-.05),0),1]]),
    arms:[-1,1].map(s=>joinG(armP(s*.27,.225,s*.1485,.504,.085,.145))),
-   leg:joinG([[new THREE.CylinderGeometry(R(.11),R(.15),R(.46),12),M4(0,-.23,0)],[new THREE.SphereGeometry(R(.265),16,7,0,PI*2,0,PI/2),M4(0,-.6,.06,.95,.98,1.12)],[new THREE.CylinderGeometry(R(.265),R(.235),R(.07),20),M4(0,-.625,.06,.95,1,1.12)],[new THREE.TorusGeometry(R(.267),R(.012),4,24).rotateX(PI/2),M4(0,-.59,.06,.95,1,1.12),1]]),
+   leg:joinG([[new THREE.SphereGeometry(R(.265),16,7,0,PI*2,0,PI/2),M4(0,-.6,.06,.95,.98,1.12)],[new THREE.CylinderGeometry(R(.265),R(.235),R(.07),20),M4(0,-.625,.06,.95,1,1.12)],[new THREE.TorusGeometry(R(.267),R(.012),4,24).rotateX(PI/2),M4(0,-.59,.06,.95,1,1.12),1]]),
    sign:(()=>{const sh=new THREE.Shape();sh.absarc(0,0,R(.66),0,PI*2,false);const h=new THREE.Path();h.absarc(0,0,R(.27),0,PI*2,true);sh.holes.push(h);const g=new THREE.ExtrudeGeometry(sh,{depth:R(.32),bevelEnabled:false,curveSegments:36});g.rotateX(-PI/2);g.translate(0,-R(.16),0);return signG(g)})()}})(),
  (()=>{/* X */const uy=.5;
-  return{uy,fy:.6,hip:.21,sy:2.17,arm:[.38,1.46],
+  return{uy,fy:.6,hip:.21,hy:.68,ank:[0,-.4,-.02],thigh:legG(.095,.11,8),sy:2.17,arm:[.38,1.46],
    body:joinG([[new THREE.BoxGeometry(R(.78),R(1.23),R(.78)),M4(0,1.355-uy,0),0,30]]),
    shorts:joinG([[new THREE.BoxGeometry(R(.86),R(.3),R(.86)),M4(0,.65-uy,0),0,30]]),
    arms:[-1,1].map(s=>joinG(armP(s*.3,.22,s*.14,.5,.08,.125))),
-   leg:joinG([[new THREE.CylinderGeometry(R(.095),R(.11),R(.4),8),M4(0,-.2,-.02)],[wedgeG,M4(0,-.6,0),0,12]]),
+   leg:joinG([[wedgeG,M4(0,-.6,0),0,12]]),
    sign:(()=>{const h=.64,o=.2,d=.38,sh=new THREE.Shape(),pt=[[-h,-h],[-o,-h],[0,-h+d],[o,-h],[h,-h],[h,-o],[h-d,0],[h,o],[h,h],[o,h],[0,h-d],[-o,h],[-h,h],[-h,o],[-h+d,0],[-h,-o]];pt.forEach((p,i)=>sh[i?'lineTo':'moveTo'](R(p[0]),R(p[1])));sh.closePath();
     const g=new THREE.ExtrudeGeometry(sh,{depth:R(.3),bevelEnabled:false});g.rotateX(-PI/2);g.translate(0,-R(.15),0);return signG(g)})()}})()];
 /* signs keep their own faces: black top and bottom, white sides */
@@ -2163,17 +2169,17 @@ function makePiece(type,ghost){const op={transparent:ghost,opacity:ghost?.5:1},S
   f=c=>new THREE.MeshToonMaterial({color:c,gradientMap:GM,shadowSide:THREE.FrontSide,...op}),w=f(0xffffff),k=f(0x1a1a1a),bk=f(0x18181b),oo=new THREE.LineBasicMaterial({color:0,...op}),
   o=new THREE.MeshBasicMaterial({visible:false,color:0,side:THREE.BackSide,...op}),ik=new THREE.MeshBasicMaterial({color:0,side:THREE.BackSide,...op}),
   ey=new THREE.MeshBasicMaterial({map:null,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,opacity:ghost?.5:1});
- const root=new THREE.Group(),up=new THREE.Group(),face=new THREE.Group(),feet=[],arms=[],ev=ghost?0:Math.random()*5|0;up.add(face);root.add(up);root.rotation.order='YXZ';up.position.y=R(S.uy);
+ const root=new THREE.Group(),up=new THREE.Group(),face=new THREE.Group(),feet=[],thigh=[],arms=[],ev=ghost?0:Math.random()*5|0;up.add(face);root.add(up);root.rotation.order='YXZ';up.position.y=R(S.uy);
  const put=(J,mt,par,pos)=>{const m=new THREE.Mesh(J.g,mt);if(pos)m.position.set(...pos.map(R));const h=new THREE.Mesh(J.h,ik),gl=new THREE.Mesh(J.gl,o);h.renderOrder=ghost?1:0;m.add(h,gl);if(J.e)m.add(new THREE.LineSegments(J.e,oo));par.add(m);return m};
- [-1,1].forEach((s,i)=>{const lg=new THREE.Group();lg.position.set(s*R(S.hip),R(S.fy),0);put(S.leg,[k,bk],lg).rotation.y=s*.28;root.add(lg);feet.push(lg);
+ [-1,1].forEach((s,i)=>{const lg=new THREE.Group();lg.position.set(s*R(S.hip),R(S.fy),0);put(S.leg,[k,bk],lg).rotation.y=s*.28;root.add(lg);feet.push(lg);thigh.push(put(S.thigh,[k,bk],root));
   const ar=new THREE.Group();ar.position.set(s*R(S.arm[0]),R(S.arm[1]-S.uy),0);put(S.arms[i],w,ar);(type?face:up).add(ar);arms.push(ar)});
  put(S.shorts,[k,bk],type?face:up);/* the X is square, so shorts and arms turn with the post */put(S.body,w,face);
  if(!type){const d=new THREE.Mesh(new THREE.SphereGeometry(R(.605),16,8,PI/2-.66,1.32,1.15,.66),ey);d.position.y=R(1.154-S.uy);face.add(d)}
  else{const d=new THREE.Mesh(new THREE.PlaneGeometry(R(.66),R(.33)),ey);d.position.set(0,R(1.51-S.uy),R(.393));face.add(d)}
  const sym=put(S.sign,[bk,w],up,[0,S.sy-S.uy,0]);
  ey.map=eyesTex(type,0,ev);
- root.userData={up,face,feet,arms,sym,fy:R(S.fy),uy:R(S.uy),ev,sy0:sym.position.y,ph0:Math.random()*9,dh:ghost?0:(Math.random()-.5)*16,dl:ghost?0:(Math.random()-.5)*.08,all:[w,k,o,ey,oo,bk,ik],type,mode:Math.random()*8|0,spd:.8+Math.random()*.6};
- if(!ghost)root.traverse(c=>{if(c.isMesh&&c.material!==o&&c.material!==ey&&c.material!==ik)c.castShadow=c.receiveShadow=true});paint(root);return root}
+ root.userData={up,face,feet,thigh,hips:[-1,1].map(s=>_rv(s*S.hip,S.hy-S.uy,0)),ank:_rv(...S.ank),leg0:R(S.hy-S.fy-S.ank[1]),arms,sym,fy:R(S.fy),uy:R(S.uy),ev,sy0:sym.position.y,ph0:Math.random()*9,dh:ghost?0:(Math.random()-.5)*16,dl:ghost?0:(Math.random()-.5)*.08,all:[w,k,o,ey,oo,bk,ik],type,mode:Math.random()*8|0,spd:.8+Math.random()*.6};
+ if(!ghost)root.traverse(c=>{if(c.isMesh&&c.material!==o&&c.material!==ey&&c.material!==ik)c.castShadow=c.receiveShadow=true});root.updateMatrixWorld=function(f){legFit(this.userData);THREE.Object3D.prototype.updateMatrixWorld.call(this,f)};paint(root);return root}
 function paint(g){const u=g.userData;u.all[0].color.set(pcol(u.type,0));u.all[1].color.set(pcol(u.type,1));if(u.dh||u.dl){u.all[0].color.offsetHSL(0,0,u.dl*.35);u.all[1].color.offsetHSL(u.dh/360,0,u.dl)}}
 function idle(g,tt,type){const u=g.userData,sp=u.spd,m=((u.mode+Math.floor(tt/9+(u.ph0||0)))%8+8)%8,s=Math.sin(tt*1.3*sp),d=Math.sin(tt*5*sp);
  let sh=0,lean=0,bob=0,sq=1,yaw=Math.sin(tt*.4)*.25,look=Math.sin(tt*.55)*.9+Math.sin(tt*1.9)*.15,lift=s,amp=.04,both=0,swz=0;
