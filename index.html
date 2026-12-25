@@ -157,7 +157,7 @@ body.tut>*:not(#tut):not(#c):not(#tv){visibility:hidden!important}
 <div id="cfb">✓</div>
 <div id="mnu"><div id="mnb"><h3>Menu</h3><button id="mnO">Story mode</button><button id="mnR">New game</button><button id="mnT">Tutorial</button><button id="mnM">Music: track</button><button id="mnS">Sounds: on</button><button id="mnK">Compose</button><button id="mnD">Dark mode: off</button><button id="mnC">Colors</button><button id="mnP">Camera roll</button><button id="mnF">Move confirm: off</button><button id="mnN">Mode: classic</button><button id="mnX">Close</button></div></div>
 <div id="cmf"></div><div id="cmr"><div id="cmh"><b>Camera roll</b><button id="cmS">📸 Snap now</button><button id="cmL">🎬 Film it again</button><button id="cmK">★ Share kept</button><button id="cmA"></button><button id="cmV"></button><button id="cmZ"></button></div><button id="cmX">✕</button><div id="cmg"></div><div id="cmv"><div id="cmvm"></div><div id="cmvb"><button id="cmvP">‹</button><button id="cmvK">☆ Keep</button><button id="cmvH">Share</button><button id="cmvD">Save</button><button id="cmvR">Delete</button><button id="cmvN">›</button><button id="cmvX">✕</button></div></div></div><div id="cs"><div id="cst"></div><div id="csp"><div class="row"><button id="csO" class="on">O</button><button id="csX">X</button></div><div class="row"><button id="csP" class="on">Primary</button><button id="csS">Secondary</button></div><label>Hue</label><input type="range" id="csH" min="0" max="360"><label>Saturation</label><input type="range" id="csA" min="0" max="100"><label>Brightness</label><input type="range" id="csL" min="10" max="100"><button id="csd">Done</button></div></div>
-<div id="ver">ver.0.61</div>
+<div id="ver">ver.0.62</div>
 <header><div id="st"></div><div id="sw"></div><button id="rs" aria-label="Restart">↻</button><button id="mu" aria-label="Music" aria-pressed="true">♪</button></header>
 <canvas id="c"></canvas><div id="tv"></div>
 <canvas id="pan" width="440" height="340"></canvas>
@@ -1491,7 +1491,7 @@ function drawQR(c,u){const q=new QRC(-1,1);q.addData(u);q.make();const n=q.getMo
 function showQR(){drawQR(document.getElementById('qrc'),location.href.split('#')[0].split('?')[0]);document.getElementById('qro').classList.add('on')}
 document.getElementById('qro').addEventListener('click',()=>document.getElementById('qro').classList.remove('on'));
 /* ---------- online play (2 phones, PeerJS) ---------- */
-const BUILD='0.61',net={on:false,me:0,conn:null,peer:null,q:[],start:false,inn:false};
+const BUILD='0.62',net={on:false,me:0,conn:null,peer:null,q:[],start:false,inn:false};
 const $n=i=>document.getElementById(i),nSt=t=>{$n('nts').textContent=t||''};
 const snap=()=>g.join('')+'|'+mvd+'|'+turn+'|'+pieces.length+'|'+lockT+'|'+CH+'|'+FL+'|'+pieces.filter(p=>p.sh).length;
 const _pl=place,_df=doFlick,_dr=doRot,_rs=reset,_tc=toggleCpu,_pp=pickPiece;
@@ -1617,13 +1617,14 @@ const bt={};
 const XP=(()=>{const Lh=112,w=34,k=w*Math.SQRT2,q=Math.SQRT1_2,pts=[];
  [[1,1],[-1,-1],[1,-1],[-1,1]].forEach(([dx,dy])=>{const d=[dx*q,dy*q],n=[-dy*q,dx*q];[1,-1].forEach(m=>pts.push([d[0]*Lh+m*n[0]*w,d[1]*Lh+m*n[1]*w]))});
  [[0,k],[0,-k],[k,0],[-k,0]].forEach(v=>pts.push(v));return pts.sort((a,b)=>Math.atan2(a[1],a[0])-Math.atan2(b[1],b[0]))})();
-function paddleTex(c,type,red,n,chg){const x=c.getContext('2d'),main=red?'#e8262a':'#000',cx=120,cy=118;x.clearRect(0,0,240,300);x.lineJoin=x.lineCap='round';
+/* dn: the sign hangs upside down, so the number is drawn the other way up */
+function paddleTex(c,type,red,n,chg,dn){const x=c.getContext('2d'),main=red?'#e8262a':'#000',cx=120,cy=118;x.clearRect(0,0,240,300);x.lineJoin=x.lineCap='round';
  x.fillStyle='#fff';x.strokeStyle='#000';x.lineWidth=8;x.beginPath();x.roundRect(100,140,40,156,16);x.fill();x.stroke();
  if(!type){x.fillStyle='#fff';x.beginPath();x.arc(cx,cy,104,0,7);x.fill();x.lineWidth=7;x.stroke();
   x.fillStyle=main;x.beginPath();x.arc(cx,cy,84,0,7);x.fill();x.fillStyle='#fff';x.beginPath();x.arc(cx,cy,58,0,7);x.fill()}
  else{x.beginPath();XP.forEach(([a,b],i)=>i?x.lineTo(cx+a,cy+b):x.moveTo(cx+a,cy+b));x.closePath();x.strokeStyle='#000';x.lineWidth=22;x.stroke();x.strokeStyle='#fff';x.lineWidth=12;x.stroke();x.fillStyle=main;x.fill()}
  const t=n<=0?'':String(n);x.textAlign='center';x.textBaseline='middle';x.fillStyle=type?'#fff':main;
- x.font='900 '+(t.length>1?60:84)+'px system-ui,-apple-system,"Segoe UI",sans-serif';x.fillText(t,cx,cy+4);
+ x.font='900 '+(t.length>1?60:84)+'px system-ui,-apple-system,"Segoe UI",sans-serif';x.save();x.translate(cx,cy);if(dn)x.rotate(PI);x.fillText(t,0,4);x.restore();
  (chg<0?[]:[0,1]).forEach(i=>{x.beginPath();x.arc(cx,196+i*48,15,0,7);x.fillStyle=(chg||0)>i?'#ffd60a':'#fff';x.fill();x.lineWidth=6;x.strokeStyle='#000';x.stroke()})}
 const cpuF=[false,false],pdSph=new THREE.SphereGeometry(1,10,8),pdArm=new THREE.CylinderGeometry(.06,.06,1,8),pdArmO=new THREE.CylinderGeometry(.075,.075,1,8),pdInk=new THREE.MeshBasicMaterial({color:0,side:THREE.BackSide}),pdGeo=new THREE.PlaneGeometry(1.2,1.5),
  pdWhite=new THREE.MeshToonMaterial({color:0xffffff,gradientMap:GM});
@@ -1639,15 +1640,15 @@ function updPaddles(now,dt){const vis=intro===2,sc=vis?Math.max(.001,eob(Math.mi
  _u.set(0,1,0).applyQuaternion(cam.quaternion);_t.set(0,0,1).applyQuaternion(cam.quaternion);
  PD.forEach(p=>{p.rig.visible=p.arm.visible=p.hand.visible=p.armO.visible=p.handO.visible=vis;if(!vis)return;
   const n=Math.min(99,pts[p.type]);
-  const chn=CH[p.type];if(p.n!==n||p.ch!==chn){p.n=n;p.ch=chn;paddleTex(p.cF,p.type,false,n,chn);paddleTex(p.cB,p.type,true,n,chn);p.tF.needsUpdate=p.tB.needsUpdate=true}
+  const chn=CH[p.type],dn=p.up<.5;if(p.n!==n||p.ch!==chn||p.dn!==dn){p.n=n;p.ch=chn;p.dn=dn;paddleTex(p.cF,p.type,false,n,chn,dn);paddleTex(p.cB,p.type,true,n,chn,dn);p.tF.needsUpdate=p.tB.needsUpdate=true}
   p.up+=((!cine&&turn===p.type?1:0)-p.up)*(1-Math.exp(-7*dt));p.fl+=((cpuF[p.type]?PI:0)-p.fl)*(1-Math.exp(-9*dt));
   const sg=p.type?1:-1,up=p.up,bob=Math.sin(now/520+p.type*2.1)*.03+(now-(p.nope||-1e9)<420?Math.sin(now/22)*.07:0);
   _a.set(2.05,.1-.3+.9*up+bob,-sg*(.95+.14*up));
   _b.set(1.55,.1-.75,-sg*1.38);
   _d.copy(_a).sub(_b);const len=_d.length();p.arm.position.copy(_b).addScaledVector(_d,.5);p.arm.scale.set(sc,len,sc);p.arm.quaternion.setFromUnitVectors(_Y,_d.normalize());p.armO.position.copy(p.arm.position);p.armO.scale.copy(p.arm.scale);p.armO.quaternion.copy(p.arm.quaternion);
   p.hand.position.copy(_a).addScaledVector(_t,.1);p.hand.scale.setScalar(.1*sc);p.handO.position.copy(p.hand.position);p.handO.scale.setScalar(.115*sc);
-  p.rig.position.copy(_a).addScaledVector(_u,.4).addScaledVector(_t,.06);p.rig.scale.setScalar(sc*.65);
-  p.bb.quaternion.copy(cam.quaternion).multiply(_q.setFromAxisAngle(_Z,sg*.06*up+Math.sin(now/700+p.type)*.025));
+  /* not your turn: the sign hangs down (ver.0.62) */const th=(p.type?-1:1)*2.95*(1-up)+sg*.06*up+Math.sin(now/700+p.type)*.025;_q.setFromAxisAngle(_t,th);p.rig.position.copy(_a).addScaledVector(_d.copy(_u).applyQuaternion(_q),.4).addScaledVector(_t,.06);p.rig.scale.setScalar(sc*.65);
+  p.bb.quaternion.copy(cam.quaternion).multiply(_q.setFromAxisAngle(_Z,th));
   p.flip.rotation.y=p.fl})}
 function paddleAt(cx,cy){if(intro<2)return -1;const r=cv.getBoundingClientRect();v2.set((cx-r.left)/r.width*2-1,-((cy-r.top)/r.height)*2+1);rc.setFromCamera(v2,cam);
  const h=rc.intersectObjects([base,PD[0].fr,PD[0].bk,PD[1].fr,PD[1].bk],false)[0];return h&&h.object.userData.pi!==undefined?h.object.userData.pi:-1}
@@ -1680,7 +1681,7 @@ function mouthTex(kind,lv){const key=kind+lv;if(mthC[key])return mthC[key];const
  else if(kind==='wide'){const w=44+lv*12,d=12+lv*12;x.fillStyle=dk;x.beginPath();x.moveTo(cx-w,cy-6);x.lineTo(cx+w,cy-6);x.quadraticCurveTo(cx+w,cy-6+d*1.6,cx,cy-6+d*1.6);x.quadraticCurveTo(cx-w,cy-6+d*1.6,cx-w,cy-6);x.closePath();x.fill();
   x.save();x.clip();x.fillStyle=tg;x.beginPath();x.ellipse(cx,cy-6+d*1.5,w*.55,d*.6,0,0,7);x.fill();x.restore()}
  else if(kind==='oo'){x.fillStyle=dk;x.beginPath();x.ellipse(cx,cy+6,20,26,0,0,7);x.fill()}
- else if(kind==='blow'){x.fillStyle=dk;x.beginPath();x.ellipse(cx,cy+6,12,14,0,0,7);x.fill();x.lineWidth=8;[-1,1].forEach(s=>{x.beginPath();x.arc(cx+s*104,cy+2,34,0,7);x.stroke()})}
+ else if(kind==='blow'){x.fillStyle=dk;x.beginPath();x.ellipse(cx,cy+6,12,14,0,0,7);x.fill()}
  return mthC[key]=new THREE.CanvasTexture(c)}
 let bfK='',bfEk='',bfW=1,bfBl=0;
 function face(s,w,m2){bfSet(s>.15?'open':'smile',s,w,m2)}
@@ -1690,8 +1691,25 @@ function mouthInk(k,t){if(bfInkC[k])return bfInkC[k];const s=t.image,w=s.width,h
  for(let i=0;i<16;i++)y.drawImage(b,Math.cos(i*PI/8)*q,Math.sin(i*PI/8)*q);y.drawImage(s,0,0);return bfInkC[k]=new THREE.CanvasTexture(o)}
 function bfSet(kind,amt,w,m2){bfW=w||1;const lv=(kind==='open'||kind==='wide')?Math.max(1,Math.min(4,Math.round((amt||0)*5))):0,key=kind+lv;
  if(key!==bfK){bfK=key;bfM.material.map=mouthTex(kind,lv);const nm=!bfMI.map;bfMI.map=mouthInk(key,bfM.material.map);if(nm)bfMI.needsUpdate=true;bfM.material.needsUpdate=true;bfM.visible=true}bfM.scale.setScalar(kind==='smile'?Math.max(.6,Math.min(1.3,m2||1)):1);bfEyes()}
-function bfEyes(){const k=bfBl+'|'+DARK;if(k!==bfEk){bfEk=k;bfE.material.map=eyesTex(0,bfBl?'c':0,0);bfE.material.needsUpdate=true;bfE.visible=true}bfE.scale.set(bfW*.68,.68,1)}
-function bfStep(now){if(!bfE.visible)face(0,1,1);const b=intro<2?0:(now%4300)<140?1:0;if(b!==bfBl){bfBl=b;if(bfE.visible)bfEyes()}}
+/* the building's own eyes: the pieces' eyes, but with a line as thin as the one round the nose and mouth */
+const bfEC={};
+function bfEyeTex(shut){const k=shut?1:0;if(bfEC[k])return bfEC[k];const c=document.createElement('canvas');c.width=512;c.height=256;const x=c.getContext('2d');x.scale(2,2);x.lineCap='round';x.strokeStyle='#000';[78,178].forEach((cx,i)=>{if(k){x.lineWidth=7;x.beginPath();x.arc(cx,48,42,.18*PI,.82*PI);x.stroke();return}
+ x.fillStyle='#fff';x.beginPath();x.ellipse(cx,64,50,56,0,0,7);x.fill();x.lineWidth=5;x.stroke();x.fillStyle='#000';x.beginPath();x.arc(cx+(i?-22:22),58,15,0,7);x.fill()});const t=new THREE.CanvasTexture(c);t.anisotropy=4;return bfEC[k]=t}
+/* puffed cheeks (ver.0.62): real bumps that swell out of whatever the face sits on. at(u,v,lift) = the surface around the cheek's middle, u right, v up */
+let ckA=0,ckL=0,ckT=[];
+function bulge(par,at,R,H,mat){const NR=9,NS=28,B=[],N=[],F=[],ix=[],add=(u,v,q)=>{const p=at(u,v,0);B.push(p);N.push(at(u,v,.1).sub(p).normalize());F.push(q)};add(0,0,1);for(let i=1;i<=NR;i++)for(let j=0;j<NS;j++){const a=j/NS*PI*2,q=Math.sin(i/NR*PI/2);add(Math.cos(a)*q*R,Math.sin(a)*q*R,Math.pow(Math.max(0,1-q*q),.62))}
+ for(let j=0;j<NS;j++){const k=(j+1)%NS;ix.push(0,1+j,1+k);for(let i=0;i<NR-1;i++){const a=1+i*NS+j,b=1+i*NS+k;ix.push(a,a+NS,b,b,a+NS,b+NS)}}
+ const g=new THREE.BufferGeometry(),P=new Float32Array(B.length*3);g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setIndex(ix);g.setAttribute('flat0',new THREE.Float32BufferAttribute(N.flatMap(n=>n.toArray()),3));const m=new THREE.Mesh(g,mat),lt=new THREE.Mesh(g,mat===ckWall?ckLitW:ckLit);m.receiveShadow=true;lt.renderOrder=2;m.add(lt);m.visible=false;m.frustumCulled=lt.frustumCulled=false;par.add(m);
+ return a=>{m.visible=a>.02;if(!m.visible)return;B.forEach((p,i)=>{const h=F[i]*H*a-.025+.03*Math.min(1,F[i]*6);P[i*3]=p.x+N[i].x*h;P[i*3+1]=p.y+N[i].y*h;P[i*3+2]=p.z+N[i].z*h});g.attributes.position.needsUpdate=true;g.computeVertexNormals()}}
+/* a round shine on the upper side of a bump and a soft shade under it, both measured against the surface it grows from, so its edge melts into that surface.
+   On the building's black wall a shade can't show, so there the whole upper side catches the light */
+const ckMk=wall=>new THREE.ShaderMaterial({transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2,uniforms:{hi:{value:.5}},vertexShader:'attribute vec3 flat0;varying vec3 n,f;void main(){n=normalMatrix*normal;f=normalMatrix*flat0;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+ fragmentShader:'uniform float hi;varying vec3 n,f;void main(){vec3 N=normalize(n),F=normalize(f),V=vec3(0.,0.,1.),L=normalize(vec3(-.45,.8,.3)),U=normalize(L-F*dot(L,F));float a=dot(N,U),up=smoothstep(.955,.965,dot(N,normalize(F+U*.5))),dn='+(wall?'0.':'smoothstep(.5,.53,-a)*.26')+';'+(wall?'up=max(up,smoothstep(-.3,-.27,a)*.36);':'')+'gl_FragColor=vec4(vec3(step(.01,up)),max(up*hi,dn));}'}),ckLit=ckMk(0),ckLitW=ckMk(1);
+const ckWall=new THREE.MeshBasicMaterial({color:mR.color});ckWall.color=mR.color;
+[-1,1].forEach(q=>ckT.push(bulge(sm,(u,v,l)=>new THREE.Vector3(q*.4+u,-.33+v,.012+l),.23,.15,ckWall)));
+function ckStep(now){const dt=Math.min(.05,Math.max(0,(now-ckL)/1000));ckL=now;const to=bfK.startsWith('blow')?1:0,a=Math.abs(to-ckA)<.01?to:ckA+(to-ckA)*(1-Math.exp(-dt*24)),L=S&&S.b.ck||ckT;if(a===ckA&&L.at===a)return;ckA=L.at=a;ckLit.uniforms.hi.value=ckLitW.uniforms.hi.value=DARK?.2:.6;L.forEach(f=>f(a))}
+function bfEyes(){const k=bfBl+'|'+DARK;if(k!==bfEk){bfEk=k;bfE.material.map=bfEyeTex(bfBl);bfE.material.needsUpdate=true;bfE.visible=true}bfE.scale.set(bfW*.68,.68,1)}
+function bfStep(now){ckStep(now);if(!bfE.visible)face(0,1,1);const b=intro<2?0:(now%4300)<140?1:0;if(b!==bfBl){bfBl=b;if(bfE.visible)bfEyes()}}
 const _vb=document.getElementById('ver'),_mp=new THREE.Vector3(),_ma=new THREE.Vector3(),_mb=new THREE.Vector3();
 function placeVer(){if(!_vb)return;head.updateMatrixWorld(true);cam.updateMatrixWorld(true);const r=cv.getBoundingClientRect();
  const pr=v=>{v.project(cam);return[r.left+(v.x+1)/2*r.width,r.top+(1-v.y)/2*r.height]};
@@ -3258,7 +3276,7 @@ const stBlade=k=>{const g=new THREE.ConeGeometry(.052+k,.34+k*3,5);g.scale(1,1,.
  stPetal=k=>stMerge([0,1,2,3,4].map(i=>{const a=i*PI*.4,g=new THREE.SphereGeometry(.062+k,8,6);g.scale(1,.5+k*3,1);g.translate(Math.cos(a)*.08,.4,Math.sin(a)*.08);return g})),
  stStem=k=>{const g=new THREE.CylinderGeometry(.016+k,.02+k,.4,5);g.translate(0,.2,0);return g},stBud=()=>{const g=new THREE.SphereGeometry(.05,8,6);g.translate(0,.425,0);return g};
 /* a nose that sits in a surface: a black ball drawn first, then the nose over it, so the ring shows all the way round */
-function stNose(par,p,r){[[r+.028,new THREE.MeshBasicMaterial({color:0,depthWrite:false}),4],[r,nose.material,5]].forEach(([q,m,o])=>{const n=new THREE.Mesh(new THREE.SphereGeometry(q,20,14),m);n.position.copy(p);n.renderOrder=o;par.add(n)})}
+function stNose(par,p,r,w=.022){[[r+w,new THREE.MeshBasicMaterial({color:0,depthWrite:false}),4],[r,nose.material,5]].forEach(([q,m,o])=>{const n=new THREE.Mesh(new THREE.SphereGeometry(q,20,14),m);n.position.copy(p);n.renderOrder=o;par.add(n)})}
 const GRG=[stBlade(0),stBlade(.02)],FLG=[stStem(0),stMerge([stPetal(.02),stStem(.017)]),stPetal(0),stBud()];
 function stGrass(root,L,n){const en=new Float32Array(n),B=L.filter(b=>!b.f),F=L.filter(b=>b.f),mk=(G,m,k)=>{const o=new THREE.InstancedMesh(G,m,k);o.frustumCulled=false;root.add(o);return o},gr=stTone('#2f9e1b'),
   bm=B.length?[mk(GRG[0],gr,B.length),mk(GRG[1],pdInk,B.length)]:[],fm=F.length?[mk(FLG[0],gr,F.length),mk(FLG[1],pdInk,F.length),mk(FLG[2],new THREE.MeshToonMaterial({color:0xffffff,gradientMap:GM}),F.length),mk(FLG[3],stTone('#ffb300'),F.length)]:[];
@@ -3267,6 +3285,13 @@ function stGrass(root,L,n){const en=new Float32Array(n),B=L.filter(b=>!b.f),F=L.
   [[B,bm],[F,fm]].forEach(([A,M])=>{A.forEach((b,i)=>{const e=b.a<0?.05+(b.e=(b.e||0)*k):en[b.a]+.03;_ge.set(e*.45*Math.sin(t*9+b.ph*1.3),0,b.ln+wv*.13+e*.75*Math.sin(t*12*(b.a<0&&b.e<.08?.2:1)+b.ph));_gq.setFromEuler(_ge).premultiply(b.q);const s=Math.max(.001,grow);_gm.compose(b.p,_gq,_gv.set(s,b.h*s,s));M.forEach(m=>m.setMatrixAt(i,_gm))});M.forEach(m=>m.instanceMatrix.needsUpdate=true)})};
  sway(0,0);return{en,sway,brush(x,z){L.forEach(b=>{if(b.a<0&&(b.p.x-x)**2+(b.p.z-z)**2<1)b.e=1})}}}
 const clp=(v,a,b)=>Math.max(a,Math.min(b,v));
+/* the menu sign as a chalk figure: a ring and three bars with a hand-cut, slightly wobbly edge */
+const chkC={};
+function chalkTex(){const k=DARK?1:0;if(chkC[k])return chkC[k];const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d');x.lineCap=x.lineJoin='round';let q=7;const rn=()=>(q=q*16807%2147483647)/2147483647-.5,
+  L=[];for(let j=0;j<1;j++){const P=[];for(let i=0;i<=64;i++){const a=i/64*PI*2,r=212+(i%64?rn()*4:0);P.push([256+Math.cos(a)*r,256+Math.sin(a)*r])}P[64]=P[0];L.push(P)}
+  [-78,0,78].forEach(y=>{const P=[];for(let i=0;i<=9;i++)P.push([256-108+i*24+rn()*3,256+y+rn()*8]);L.push(P)});
+  [['#000',37],[DARK?'#8a8a8a':'#fbfaf0',30]].forEach(([col,w])=>{x.strokeStyle=col;x.lineWidth=w;L.forEach(P=>{x.beginPath();P.forEach((p,i)=>i?x.lineTo(...p):x.moveTo(...p));x.stroke()})});
+  const t=new THREE.CanvasTexture(c);t.anisotropy=8;return chkC[k]=t}
 const STAGES=[
 {id:'world',name:'World',sub:'Planet Earth in 84 even squares. Drag to spin it.',bg:'#ffe000',n:84,lines:stLines(14,6,true),pitch:[a=>2-((a/14|0)>>1),a=>(a%14+(a/14|0)*3)%9],
  make(root){/* 6 rings of 14 squares, all the same height. The rings nearest the poles belong to the caps: the face on top, the menu button underneath (ver.0.58) */
@@ -3287,8 +3312,10 @@ const STAGES=[
    const e=[];for(let i=0;i<64;i++)e.push(P(LM,i/64*PI*2,Rc*1.002));G.add(new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(e),ln));return{out,G,m}});
   /* stickers bent to the curve of the cap */
   const decal=(G,w,h,y0,mat,ro)=>{const g=new THREE.PlaneGeometry(w,h,14,14),p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i)+y0,q=Rc+.012;p.setXYZ(i,x,Math.sqrt(Math.max(0,q*q-x*x-y*y)),-y)}const m=new THREE.Mesh(g,mat);m.renderOrder=ro||3;G.add(m);return m};
-  if(!bfM.material.map)bfSet('smile',0,1,1);decal(caps[0].G,1.16,1.0,.5,bfE.material);decal(caps[0].G,1.6,1.15,-.76,bfMI);
-  stNose(caps[0].G,new THREE.Vector3(0,Rc+.03,.22),.17);
+  if(!bfM.material.map)bfSet('smile',0,1,1);/* the building's eyes, same proportions. The top of the globe is seen at a slant, so they stretch just enough to look as round as they do on the building */const eyG=decal(caps[0].G,1,1,0,bfE.material).geometry,eyU=eyG.attributes.uv,eyP=eyG.attributes.position;let eyT=null;
+  const eyes=t=>{if(eyT!=null&&Math.abs(t-eyT)<.004)return;eyT=t;const h=.44/clp(Math.sin(t-.15),.5,1),q=Rc+.012;for(let i=0;i<eyP.count;i++){const x=(eyU.getX(i)-.5)*.88,y=h*eyU.getY(i);eyP.setXYZ(i,x,Math.sqrt(q*q-x*x-y*y),-y)}eyP.needsUpdate=true;eyG.computeBoundingSphere()};eyes(.6);decal(caps[0].G,1.6,1.1,-.95,bfMI);
+  stNose(caps[0].G,new THREE.Vector3(0,Rc+.01,.27),.215,.018);
+  const ck=[-1,1].map(q=>bulge(caps[0].G,(u,v,l)=>{const x=q*.58+u,y=-.83+v,k=Rc+l;return new THREE.Vector3(x,Math.sqrt(Math.max(0,Rc*Rc-x*x-y*y)),-y).multiplyScalar(k/Rc)},.36,.24,stTone('#ffffff')));
   decal(caps[1].G,1.7,1.7,0,new THREE.MeshBasicMaterial({map:iconTex('u',DARK),transparent:true,depthWrite:false}));
   root.add(new THREE.Mesh(new THREE.SphereGeometry(Rc+.045,48,32),DARK?new THREE.MeshBasicMaterial({color:tvG(.42),side:THREE.BackSide}):pdInk));
   const sh=new THREE.Mesh(new THREE.SphereGeometry(Rg*.985,32,24),new THREE.MeshBasicMaterial({color:0,colorWrite:false,depthWrite:false}));sh.castShadow=true;root.add(sh);
@@ -3298,11 +3325,11 @@ const STAGES=[
   /* somebody moved on square a: the grass sways here and next door, water splashes */
   const near=a=>{const r=a/NC|0,c=a%NC,o=[];for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)if((i||j)&&r+j>=0&&r+j<NR)o.push((r+j)*NC+(c+i+NC)%NC);return o};
   const touch=(a,k)=>{if(k>.3)near(a).forEach(b=>en[b]=Math.max(en[b],k*.55));if(land(a))en[a]=Math.max(en[a],k);else stSplash(root,spot(a),k)};
-  return{tiles,globe:true,caps,land,/* which cap a ray lands on: 1 the face, -1 the menu button, 0 neither */
+  return{tiles,globe:true,caps,ck,land,/* which cap a ray lands on: 1 the face, -1 the menu button, 0 neither */
    cap(ray){const h=ray.intersectSphere(new THREE.Sphere(new THREE.Vector3(),Rc),new THREE.Vector3());if(!h)return 0;const l=Math.asin(clp(root.worldToLocal(h).y/Rc,-1,1));return Math.abs(l)<LM?0:Math.sign(l)},touch,sway,/* sideways goes round and round; past the last ring you hop over the cap and come down the other side */
    step(a,d){const c=a%NC,r=(a/NC|0)+d[1];return r<0||r>=NR?{to:(a/NC|0)*NC+(c+7)%NC,d:[0,-d[1]]}:{to:r*NC+(c+d[0]+NC)%NC,d}},slide:()=>-1,
-   dirv(a,d){const la=lat(a/NC|0),lo=(a%NC)*DO;return new THREE.Vector3(Math.cos(lo)*d[0]+Math.sin(la)*Math.sin(lo)*d[1],-Math.cos(la)*d[1],-Math.sin(lo)*d[0]+Math.sin(la)*Math.cos(lo)*d[1])},/* its arms come from low on the sides and stay put while it spins */
-   arm(i,up){const s=i?1:-1;return[new THREE.Vector3(s*1.72,-1.95,.1),new THREE.Vector3(s*2.62,-4.0+.95*up,1.1)]},armS:1.15,hw:3.5,hh:5.1,ty:-.15,spot}}},
+   dirv(a,d){const la=lat(a/NC|0),lo=(a%NC)*DO;return new THREE.Vector3(Math.cos(lo)*d[0]+Math.sin(la)*Math.sin(lo)*d[1],-Math.cos(la)*d[1],-Math.sin(lo)*d[0]+Math.sin(la)*Math.cos(lo)*d[1])},/* its arms grow out of the top, left and right of the face (ver.0.62); the hands stay in view however the globe is turned */
+   arm(i,up){const s=i?1:-1,t=S.tilt;eyes(t);return[new THREE.Vector3(s*1.36,2.16,0).applyAxisAngle(_s1.set(1,0,0),t),new THREE.Vector3(s*(2.62-.3*up),2.62+.3*up,.35)]},armS:1.08,hw:3.5,hh:4.75,ty:0,spot}}},
 {id:'hill',name:'Hill',sub:'5 × 5 squares, all steps and slopes. A new hill every match.',bg:'#8fe0f5',n:25,lines:stLines(5,5,false),pitch:[(a,s)=>Math.min(2,Math.round(s.p.y/.6)),a=>a%9],
  make(root){const N=5,ST=.46,B0=.2,{lv,sl}=hillGen(N),tiles=[],top=[],ln=stLn(),wz_=stTone('#45b01f'),wx_=stTone('#348f16'),cols=[];
   const cor=a=>{const s=sl[a];if(!s)return[0,0,0,0].map(()=>B0+lv[a]*ST);const lo=B0+s.a*ST,hi=B0+s.b*ST;/* corners: -x-z, +x-z, +x+z, -x+z */return s.x?[lo,hi,hi,lo]:[lo,lo,hi,hi]};
@@ -3335,23 +3362,32 @@ const STAGES=[
   /* height of the grass at angle t, on the ring that started at height y */
   const up=(t,y)=>{let b=0,bd=9,v=0;RM.forEach((q,i)=>{const d=Math.abs(angD(q.t,t));if(d<bd){bd=d;b=i}});const s=angD(t,RM[b].t),n=(b+1)%M,l=(b+M-1)%M,c=Math.abs(angD(RM[n].t,t))<Math.abs(angD(RM[l].t,t))?n:l,w=Math.min(1,Math.abs(s)/(Math.abs(angD(RM[c].t,RM[b].t))||1));
    while(v<YS.length-2&&y<YS[v+1])v++;const f=clp((y-YS[v])/(YS[v+1]-YS[v]),0,1),H=u=>HB[u][b]*(1-w)+HB[u][c]*w;return y+(H(v)*(1-f)+H(v+1)*f)*fall(y)};
-  /* its face looks out over one corner of the board; stickers are bent onto the slope */
-  const FA=PI/4,on=(px,y,lift)=>{let f=0;for(let i=0;i<6;i++)f=Math.asin(clp(px/rad(FA-f,y),-.95,.95));const r=rad(FA-f,y)+lift;return new THREE.Vector3(Math.cos(FA-f)*r,y,Math.sin(FA-f)*r)};
-  const decal=(w,h,y0,mat)=>{const g=new THREE.PlaneGeometry(w,h,16,12),p=g.attributes.position;for(let i=0;i<p.count;i++){const v=on(p.getX(i),p.getY(i)+y0,.05);p.setXYZ(i,v.x,v.y,v.z)}g.computeBoundingSphere();const m=new THREE.Mesh(g,mat);m.renderOrder=3;root.add(m)};
-  if(!bfM.material.map)bfSet('smile',0,1,1);decal(1.45,.9,-1.72,bfE.material);decal(2.0,1.0,-2.86,bfMI);stNose(root,on(0,-2.24,.1),.24);
+  /* its face looks out over one corner of the board, right under it (ver.0.62). on(px,s,lift) = a point on the slope: px to the right, s along the grass down from the corner */
+  const FA=PI/4,FD=new THREE.Vector3(Math.cos(FA),0,Math.sin(FA)),FR=new THREE.Vector3(Math.sin(FA),0,-Math.cos(FA)),
+   sY=A=>{const T=[[0,-.02]];let y=-.02,p=[rad(A,y),up(A,y)],d=0;while(d<8&&y>-13){y-=.04;const q=[rad(A,y),up(A,y)];d+=Math.hypot(q[0]-p[0],q[1]-p[1]);T.push([d,y]);p=q}return v=>{if(v<=0)return-.02;let i=1;while(i<T.length-1&&T[i][0]<v)i++;const a=T[i-1],b=T[i];return a[1]+(b[1]-a[1])*clp((v-a[0])/(b[0]-a[0]||1),0,1)}},YF=sY(FA),YB=sY(FA+PI),
+   raw=(px,v,A)=>{const y=(A===FA?YF:YB)(v);let f=0;for(let i=0;i<7;i++)f=Math.asin(clp(px/rad(A-f,y),-.95,.95));const t=A-f,q=rad(t,y);return new THREE.Vector3(Math.cos(t)*q,up(t,y),Math.sin(t)*q)},
+   on=(px,v,lift,A=FA)=>{const p=raw(px,v,A);if(!lift)return p;const a=raw(px+.12,v,A).sub(raw(px-.12,v,A)),b=raw(px,v-.12,A).sub(raw(px,v+.12,A));return p.addScaledVector(a.cross(b).normalize(),lift)};
+  const decal=(w,h,s0,mat,A=FA,nx=20,ny=16)=>{const g=new THREE.PlaneGeometry(w,h,nx,ny),p=g.attributes.position;for(let i=0;i<p.count;i++){const v=on(p.getX(i),s0-p.getY(i),.045,A);p.setXYZ(i,v.x,v.y,v.z)}g.computeBoundingSphere();const m=new THREE.Mesh(g,mat);m.renderOrder=3;root.add(m);return m};
+  if(!bfM.material.map)bfSet('smile',0,1,1);/* the building's face, 1.7 times as big */const fcH=[decal(1.064,.532,1.16,bfE.material),decal(2.04,1.02,2.43,bfMI)];stNose(root,on(0,1.75,.09),.275);
+  const ck=[-1,1].map(q=>bulge(root,(u,v,l)=>on(q*.74+u,2.38-v,l),.42,.27,stTone('#5fd42f')));
+  /* the menu, cut into the back slope down to the chalk, like the old hill figures */
+  const figH=decal(2.9,2.9,2.35,new THREE.MeshBasicMaterial({map:chalkTex(),transparent:true,depthWrite:false}),FA+PI,26,26);
   const spot=a=>{const h=top[a],y=(h[0]+h[2])/2;return{p:new THREE.Vector3(a%N-2,y,(a/N|0)-2),up:new THREE.Vector3(0,1,0),s:1,gx:((h[1]+h[2])-(h[0]+h[3]))/2,gz:((h[3]+h[2])-(h[0]+h[1]))/2}};
   /* meadow: tufts in the corners of the green squares, flowers on some, more of both down the hill */
   const L=[],q0=new THREE.Quaternion(),tuft=(a,p,s,f)=>{if(f){L.push({a,p,q:q0,ph:Math.random()*6,ln:(Math.random()-.5)*.3,h:s,f});return}for(let b=0;b<3;b++)L.push({a,p:p.clone().add(new THREE.Vector3((b-1)*.045,0,(b&1)*.03)),q:q0,ph:Math.random()*6,ln:(b-1)*.42,h:s*[.75,1.05,.85][b]})};
   for(let a=0;a<N*N;a++){const s=spot(a),cs=[[-.37,-.37],[.37,-.37],[.37,.37],[-.37,.37]].sort(()=>Math.random()-.5);cs.slice(0,sl[a]?1:2).forEach(([u,v],i)=>{const p=s.p.clone().add(new THREE.Vector3(u,s.gx*u+s.gz*v-.01,v));tuft(a,p,.85+Math.random()*.3,!sl[a]&&i===1&&Math.random()<.55?FLC[Math.random()*4|0]:null)})}
-  const FC=on(0,-2.2,0);for(let i=0;i<230;i++){const y=-.7-Math.pow(Math.random(),.8)*7.5,t=Math.random()*PI*2,r=rad(t,y),p=new THREE.Vector3(Math.cos(t)*r,up(t,y)-.02,Math.sin(t)*r);if(p.distanceTo(FC)<2.15)continue;tuft(-1,p,1+Math.random()*.6,Math.random()<.42?FLC[Math.random()*4|0]:null)}
+  const FC=on(0,1.75,0),BC=on(0,2.35,0,FA+PI);for(let i=0;i<230;i++){const y=-.7-Math.pow(Math.random(),.8)*7.5,t=Math.random()*PI*2,r=rad(t,y),p=new THREE.Vector3(Math.cos(t)*r,up(t,y)-.02,Math.sin(t)*r);if(p.distanceTo(FC)<1.95||p.distanceTo(BC)<1.75)continue;tuft(-1,p,1+Math.random()*.6,Math.random()<.42?FLC[Math.random()*4|0]:null)}
   const G=stGrass(root,L,N*N),touch=(a,k)=>{const x=a%N,z=a/N|0;if(k>.3)for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)if((i||j)&&x+i>=0&&x+i<N&&z+j>=0&&z+j<N)G.en[(z+j)*N+x+i]=Math.max(G.en[(z+j)*N+x+i],k*.55);G.en[a]=Math.max(G.en[a],k)};
   const eg=(a,d)=>{const h=top[a];return d[0]>0?h[1]+h[2]:d[0]<0?h[0]+h[3]:d[1]>0?h[2]+h[3]:h[0]+h[1]};
   return{tiles,cols,grow,brush:G.brush,land:()=>true,touch,sway:G.sway,/* how high the hill is at a distance from the middle of the board: whoever falls off rolls down it */
    roll(x,z){const t=Math.atan2(z,x),d=Math.hypot(x,z);let lo=-14,hi=0;for(let i=0;i<14;i++){const m=(lo+hi)/2;rad(t,m)<d?hi=m:lo=m}return up(t,hi)},
-   /* shoulder and hand for paddle 0 (left of the face) and 1 (right), in the hill's own space, so they turn with it */
-   arm(i,up){const s=i?1:-1;return[on(s*1.75,-2.6,-.05),on(s*2.4,-2.7+.95*up,.95-.2*up)]},armS:.98,/* one step up is a hop, two are a wall; down is always fine */
+   /* shoulder and hand for paddle 0 (left of the face) and 1 (right), in the hill's own space, so they turn with it.
+      The hands reach up past the board, so both signs can be seen from every side (ver.0.62) */
+   arm(i,up){const q=i?1:-1,H=new THREE.Vector3(FD.x*1.15+FR.x*q*3.55,0,FD.z*1.15+FR.z*q*3.55),n=clp((H.x*Math.sin(S.az)+H.z*Math.cos(S.az))/3.73-.3,0,.7)/.7;/* n: how much it is between you and the board. There it reaches out low, so it covers no squares */H.multiplyScalar(1+.3*n);H.y=1.25+.3*up-1.15*n;return[on(q*2.55,1.0,-.08),H]},armS:.96,ck,
+   /* 1 = the face, -1 = the menu figure on the back */
+   cap(){const h=stRay.intersectObjects([figH,...fcH],false)[0];if(!h)return 0;const t=stRay.intersectObjects(tiles,false)[0];return t&&t.distance<h.distance?0:h.object===figH?-1:1},/* one step up is a hop, two are a wall; down is always fine */
    step(a,d){const x=a%N+d[0],z=(a/N|0)+d[1];if(x<0||x>=N||z<0||z>=N)return{to:-1,d};const to=z*N+x;return eg(to,[-d[0],-d[1]])-eg(a,d)>ST*3?null:{to,d}},
-   slide(a){const q=sl[a];if(!q)return-1;const k=q.b>q.a?-1:1;return a+(q.x?k:k*N)},dirv:(a,d)=>new THREE.Vector3(d[0],0,d[1]),hw:4.05,hh:6.5,ty:-1.45,spot}}}];
+   slide(a){const q=sl[a];if(!q)return-1;const k=q.b>q.a?-1:1;return a+(q.x?k:k*N)},dirv:(a,d)=>new THREE.Vector3(d[0],0,d[1]),hw:4.3,hh:5.7,ty:.62,spot}}}];
 /* random heights (four levels), then some squares become slopes that join the squares on either side */
 function hillGen(N){for(let tr=0;tr<400;tr++){const px=Math.random()*N,pz=Math.random()*N,qx=Math.random()*N,qz=Math.random()*N,lv=[],sl={},fix=new Set();
   for(let a=0;a<N*N;a++){const x=a%N,z=a/N|0,v=3.4*Math.exp(-((x-px)**2+(z-pz)**2)/3.2)+2.6*Math.exp(-((x-qx)**2+(z-qz)**2)/2.2)+Math.random()*1.1-.2;lv.push(Math.max(0,Math.min(x&&z&&x<N-1&&z<N-1?3:2,Math.round(v))))}
@@ -3420,7 +3456,7 @@ function stDust(p){for(let i=0;i<5;i++){const m=new THREE.Sprite(new THREE.Sprit
 
 /* ---- build a match ---- */
 function stBuild(D){const root=new THREE.Group(),b=D.make(root);S4.add(root);S4.background=new THREE.Color(DARK?TVBG:D.bg);
- return{D,root,b,g:Array(D.n).fill(0),pieces:[],turn:0,pts:[0,0],ch:[0,0],mvd:false,yaw:-.35,tilt:.62,az:PI/4,el:.62,vy:0,vt:0,aimR:null,zoom:1,aim:null,busy:0,over:false,ai:false,t0:stT,sun:null,first:0,mine:LAof(D)}}
+ return{D,root,b,g:Array(D.n).fill(0),pieces:[],turn:0,pts:[0,0],ch:[0,0],mvd:false,yaw:-.35,tilt:.66,az:PI/4,el:.62,vy:0,vt:0,aimR:null,zoom:1,aim:null,busy:0,over:false,ai:false,t0:stT,sun:null,first:0,mine:LAof(D)}}
 const LAof=D=>D.la||(D.la=Array.from({length:D.n},(_,a)=>D.lines.filter(L=>L.includes(a))));
 function stDrop(s){if(!s)return;S4.remove(s.root);s.root.traverse(o=>{if(s.b.tiles.includes(o)){o.geometry.dispose();o.material.dispose()}})}
 function stClearFx(){stFx.splice(0).forEach(f=>{if(f.upd)try{f.kill()}catch(e){}})}
@@ -3551,7 +3587,7 @@ function stBlast(p,n){const u=p.grp.userData;u.all[0].color.set(0xffe14a);u.all[
   for(let j=0;j<11;j++)stSpark(P.clone().add(new THREE.Vector3((Math.random()-.5)*1.5,(Math.random()-.5)*1.3,(Math.random()-.5)*1.5)).addScaledVector(up,Math.random()*.6),[0xffc21a,0xffffff,0xff8a1a][j%3],.45+Math.random()*.4,520,j*16);
   for(let j=0;j<5;j++){const m=new THREE.Sprite(new THREE.SpriteMaterial({map:puffT,transparent:true})),v=new THREE.Vector3(Math.random()-.5,Math.random()-.5,Math.random()-.5).multiplyScalar(1.5).addScaledVector(up,.5+Math.random()*.6);m.scale.setScalar(.01);S4.add(m);stFxAdd(560,k=>{const e=1-(1-k)**2;m.position.copy(P).addScaledVector(v,e);m.scale.setScalar(.35+.65*e);m.material.opacity=1-k},()=>{S4.remove(m);m.material.dispose()},j*14)}
   stRemove(p)})}
-function stEnd(who){S.pieces.forEach(p=>{if(p.type===who)p.party=true});SX.grow();$n('styE').querySelector('b').textContent=(who?'X':'O')+' wins!';$n('styE').classList.add('on');stPad();
+function stEnd(who){S.won=who;S.pieces.forEach(p=>{if(p.type===who)p.party=true});SX.grow();$n('styE').querySelector('b').textContent=(who?'X':'O')+' wins!';$n('styE').classList.add('on');stPad();
  for(let i=0;i<34;i++){const v=new THREE.Vector3((Math.random()-.5)*S.b.hw*2,S.b.ty+(Math.random()-.3)*S.b.hh*1.5,0);v.applyQuaternion(cam4.quaternion);stSpark(v,SUNPAL[i%5][0],.5+Math.random()*.6,800,i*55)}}
 
 /* ---- paddles, held by the globe and the hill just like the building holds them (ver.0.58) ---- */
@@ -3559,15 +3595,16 @@ const PD4=[0,1].map(type=>{const rig=new THREE.Group(),flip=new THREE.Group();ri
  fc=tx.map((t,i)=>{const m=new THREE.Mesh(pdGeo,new THREE.MeshBasicMaterial({map:t,alphaTest:.5,alphaToCoverage:true}));m.position.z=i?-.012:.012;m.rotation.y=i?PI:0;m.userData.pi=type;flip.add(m);return m}),
  arm=new THREE.Mesh(pdArm,pdWhite),hand=new THREE.Mesh(pdSph,pdWhite),armO=new THREE.Mesh(pdArmO,pdInk),handO=new THREE.Mesh(pdSph,pdInk),all=[rig,arm,hand,armO,handO];all.forEach(o=>{o.visible=false;S4.add(o)});return{type,rig,flip,tx,fc,arm,hand,armO,handO,all,up:0,fl:0,nope:-1e9}});
 function stArms(now,dt){const on=!!(S&&S.b.arm);PD4.forEach(p=>{p.all.forEach(o=>o.visible=on);if(!on)return;const i=p.type,s=S.b.armS*Math.max(.001,eob(clp((stT-S.t0-350)/450,0,1))),k=1-Math.exp(-7*dt);
- p.up+=((!S.over&&!S.hush&&S.turn===i?1:0)-p.up)*k;p.fl+=((stCpu[i]?PI:0)-p.fl)*(1-Math.exp(-9*dt));const[A,H]=S.b.arm(i,p.up),up=_s2.set(0,1,0).applyQuaternion(cam4.quaternion),to=_s3.set(0,0,1).applyQuaternion(cam4.quaternion);
+ p.up+=((S.over?S.won===i:!S.hush&&S.turn===i)?1-p.up:-p.up)*k;if(p.dn!==p.up<.5){p.dn=p.up<.5;stPadTex(i)}p.fl+=((stCpu[i]?PI:0)-p.fl)*(1-Math.exp(-9*dt));const[A,H]=S.b.arm(i,p.up),up=_s2.set(0,1,0).applyQuaternion(cam4.quaternion),to=_s3.set(0,0,1).applyQuaternion(cam4.quaternion);
  H.y+=Math.sin(now/520+i*2.1)*.05+(now-p.nope<420?Math.sin(now/22)*.12:0);const d=H.clone().sub(A),L=d.length(),w=s*1.7;[p.arm,p.armO].forEach(m=>{m.position.copy(A).addScaledVector(d,.5);m.scale.set(m===p.armO?w*1.18:w,L,m===p.armO?w*1.18:w);m.quaternion.setFromUnitVectors(_sY,_s1.copy(d).normalize())});
- [[p.hand,.19],[p.handO,.225]].forEach(([m,r])=>{m.position.copy(H).addScaledVector(to,.16);m.scale.setScalar(r*s)});p.rig.position.copy(H).addScaledVector(up,.62*s).addScaledVector(to,.09);p.rig.scale.setScalar(s);
- p.rig.quaternion.copy(cam4.quaternion).multiply(_sq.setFromAxisAngle(_Z,(i?1:-1)*.07*p.up+Math.sin(now/700+i)*.025));p.flip.rotation.y=p.fl})}
+ [[p.hand,.19],[p.handO,.225]].forEach(([m,r])=>{m.position.copy(H).addScaledVector(to,.16);m.scale.setScalar(r*s)});/* it swings out and hangs down when it isn't your turn */const sx=H.dot(_s1.set(1,0,0).applyQuaternion(cam4.quaternion))<0?1:-1;p.sd=p.sd==null?sx:p.sd+(sx-p.sd)*k;const th=(p.up>.97?sx:p.sd)*2.95*(1-p.up)-sx*.07*p.up+Math.sin(now/700+i)*.025;p.rig.position.copy(H).addScaledVector(_s1.copy(up).applyQuaternion(_sq.setFromAxisAngle(to,th)),.62*s).addScaledVector(to,.09);p.rig.scale.setScalar(s);
+ p.rig.quaternion.copy(cam4.quaternion).multiply(_sq.setFromAxisAngle(_Z,th));p.flip.rotation.y=p.fl})}
 /* the paddle under the finger, if nothing stands in front of it */
 function stPadAt(x,y){if(!S||!S.b.arm)return-1;_s1.set(x/innerWidth*2-1,1-y/innerHeight*2,0);stRay.setFromCamera(_s1,cam4);const h=stRay.intersectObjects(PD4.flatMap(p=>p.fc),false)[0];if(!h)return-1;const t=stRay.intersectObjects(S.b.tiles,false)[0];return t&&t.distance<h.distance?-1:h.object.userData.pi}
 
 /* ---- words ---- */
-function stPad(pop){if(!S)return;const me=!stCpu[S.turn]&&!S.over&&!S.hush;$n('styT').textContent=me&&S.mvd?'Now place one.':me&&S.ch[S.turn]>=2?'Two dots! Swipe your '+(S.turn?'X':'O')+' to push.':'Four in a row. First to '+STGOAL+'.';[0,1].forEach(i=>{const b=$n('stp'+i);PD4[i].tx.forEach((t,k)=>{paddleTex(t.image,i,!!k,S.pts[i],S.ch[i]);t.needsUpdate=true});b.lastChild.textContent=stCpu[i]?'Computer':'Player';b.classList.toggle('up',!S.over&&!S.hush&&S.turn===i);b.setAttribute('aria-label',(i?'X':'O')+', '+S.pts[i]+' points, '+(stCpu[i]?'computer':'player')+'. Tap to switch.')})}
+const stPadTex=i=>PD4[i].tx.forEach((t,k)=>{paddleTex(t.image,i,!!k,S.pts[i],S.ch[i],PD4[i].dn);t.needsUpdate=true});
+function stPad(pop){if(!S)return;const me=!stCpu[S.turn]&&!S.over&&!S.hush;$n('styT').textContent=me&&S.mvd?'Now place one.':me&&S.ch[S.turn]>=2?'Two dots! Swipe your '+(S.turn?'X':'O')+' to push.':'Four in a row. First to '+STGOAL+'.';[0,1].forEach(i=>{const b=$n('stp'+i);stPadTex(i);b.lastChild.textContent=stCpu[i]?'Computer':'Player';b.classList.toggle('up',!S.over&&!S.hush&&S.turn===i);b.setAttribute('aria-label',(i?'X':'O')+', '+S.pts[i]+' points, '+(stCpu[i]?'computer':'player')+'. Tap to switch.')})}
 [0,1].forEach(i=>{$n('stp'+i).onclick=()=>{stCpu[i]=!stCpu[i];buzz(10);if(S)S.ai=false;stPad()}});
 
 /* ---- every frame ---- */
@@ -3621,7 +3658,7 @@ function stStep(rn){const dt0=Math.min(.05,Math.max(0,(rn-stLast)/1000));stLast=
  if(S.recol&&!S.busy&&S.pieces.every(p=>p.done&&!p.mv))stRecolor();
  if(S.old&&S.old.bye<1)stSunStep(S.old,now,d);if(S.sun)stSunStep(S.sun,now,d);
  if(stCpu[S.turn]&&!S.ai&&stFree()){S.ai=true;const s=S;stAfter(420,()=>{if(S!==s)return;s.ai=false;if(!stCpu[s.turn]||!stFree())return;const pu=stCanPush()?stPickPush():null;if(pu){if(b.globe&&!stPt.dn)stLook(pu.a);stPush(S.pieces.find(p=>p.a===pu.a),pu.d);return}const a=stPick();if(a>=0){if(b.globe&&!stPt.dn)stLook(a);stPlace(a)}})}
- {const q=(now%4300)<140||S.boop>stT?1:0;if(q!==bfBl){bfBl=q;bfEyes()}}
+ ckStep(now);{const q=(now%4300)<140||S.boop>stT?1:0;if(q!==bfBl){bfBl=q;bfEyes()}}
  dmFrame(dt);
  FE.amp*=Math.exp(-9*dt0);if(FE.amp>.004){cam4.position.addScaledVector(_s1.set(1,0,0).applyQuaternion(cam4.quaternion),Math.sin(now/13)*FE.amp);cam4.position.y+=Math.sin(now/9.1+1.3)*FE.amp;cam4.updateMatrixWorld()}
  rend.render(S4,cam4)}
@@ -3649,7 +3686,7 @@ addEventListener('keydown',e=>{if(stOn&&e.key==='Escape')S?stLeave():stClose()})
 
 /* ---- the list ---- */
 function stThumb(D,c){PD4.forEach(p=>p.all.forEach(o=>o.visible=false));S=stBuild(D);S.t0=stT-1e4;const pos=D.id==='world'?[[15,0],[30,1],[17,0],[43,0],[28,1],[45,1],[57,0],[13,1],[2,1],[60,0]]:D.lines.length?[[2,0],[6,1],[13,0],[16,1],[9,1],[20,0],[24,1],[12,0]]:[];
- if(S.b.globe){S.b.sway(0,0,1);S.yaw=-.75;S.tilt=.55}else{S.b.cols.forEach(q=>q.scale.y=1);S.b.sway(0,0,1);S.b.hh=3.1;S.b.ty=.1;S.el=.55}if(S.b.globe)S.b.hh=3.55;
+ if(S.b.globe){S.b.sway(0,0,1);S.yaw=-.75;S.tilt=.55}else{S.b.cols.forEach(q=>q.scale.y=1);S.b.sway(0,0,1);S.b.hh=3.95;S.b.ty=-.75;S.el=.55}if(S.b.globe)S.b.hh=3.55;
  const asp=c.width/c.height;stCam(asp);pos.forEach(([a,t])=>stPose(stPut(a,t,true),0,0));stCam(asp);rend.setPixelRatio(1);rend.setSize(c.width,c.height,false);rend.render(S4,cam4);c.getContext('2d').drawImage(cv,0,0,c.width,c.height);stDrop(S);S=null}
 function stList(){const C=$n('styC');C.innerHTML='';STAGES.forEach(D=>{const b=document.createElement('button');b.className='stc';b.innerHTML='<canvas width="800" height="500"></canvas><b></b><span></span>';b.children[1].textContent=D.name;b.children[2].textContent=D.sub;b.onclick=()=>stPlay(D);C.append(b);stThumb(D,b.firstChild)});size()}
 function stOpen(){if(stOn)return;focusCut();setA(null);stOn=true;stIn=_pn();stLast=stIn;stHeld={g,pieces,amp:FE.amp};g=[];pieces=[];sty.className='on';stList();$n('styL').scrollTop=0}
