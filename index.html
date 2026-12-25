@@ -157,7 +157,7 @@ body.tut>*:not(#tut):not(#c):not(#tv){visibility:hidden!important}
 <div id="cfb">✓</div>
 <div id="mnu"><div id="mnb"><h3>Menu</h3><button id="mnO">Story mode</button><button id="mnR">New game</button><button id="mnT">Tutorial</button><button id="mnM">Music: track</button><button id="mnS">Sounds: on</button><button id="mnK">Compose</button><button id="mnD">Dark mode: off</button><button id="mnC">Colors</button><button id="mnP">Camera roll</button><button id="mnF">Move confirm: off</button><button id="mnN">Mode: classic</button><button id="mnX">Close</button></div></div>
 <div id="cmf"></div><div id="cmr"><div id="cmh"><b>Camera roll</b><button id="cmS">📸 Snap now</button><button id="cmL">🎬 Film it again</button><button id="cmK">★ Share kept</button><button id="cmA"></button><button id="cmV"></button><button id="cmZ"></button></div><button id="cmX">✕</button><div id="cmg"></div><div id="cmv"><div id="cmvm"></div><div id="cmvb"><button id="cmvP">‹</button><button id="cmvK">☆ Keep</button><button id="cmvH">Share</button><button id="cmvD">Save</button><button id="cmvR">Delete</button><button id="cmvN">›</button><button id="cmvX">✕</button></div></div></div><div id="cs"><div id="cst"></div><div id="csp"><div class="row"><button id="csO" class="on">O</button><button id="csX">X</button></div><div class="row"><button id="csP" class="on">Primary</button><button id="csS">Secondary</button></div><label>Hue</label><input type="range" id="csH" min="0" max="360"><label>Saturation</label><input type="range" id="csA" min="0" max="100"><label>Brightness</label><input type="range" id="csL" min="10" max="100"><button id="csd">Done</button></div></div>
-<div id="ver">ver.0.58</div>
+<div id="ver">ver.0.59</div>
 <header><div id="st"></div><div id="sw"></div><button id="rs" aria-label="Restart">↻</button><button id="mu" aria-label="Music" aria-pressed="true">♪</button></header>
 <canvas id="c"></canvas><div id="tv"></div>
 <canvas id="pan" width="440" height="340"></canvas>
@@ -1491,7 +1491,7 @@ function drawQR(c,u){const q=new QRC(-1,1);q.addData(u);q.make();const n=q.getMo
 function showQR(){drawQR(document.getElementById('qrc'),location.href.split('#')[0].split('?')[0]);document.getElementById('qro').classList.add('on')}
 document.getElementById('qro').addEventListener('click',()=>document.getElementById('qro').classList.remove('on'));
 /* ---------- online play (2 phones, PeerJS) ---------- */
-const BUILD='0.58',net={on:false,me:0,conn:null,peer:null,q:[],start:false,inn:false};
+const BUILD='0.59',net={on:false,me:0,conn:null,peer:null,q:[],start:false,inn:false};
 const $n=i=>document.getElementById(i),nSt=t=>{$n('nts').textContent=t||''};
 const snap=()=>g.join('')+'|'+mvd+'|'+turn+'|'+pieces.length+'|'+lockT+'|'+CH+'|'+FL+'|'+pieces.filter(p=>p.sh).length;
 const _pl=place,_df=doFlick,_dr=doRot,_rs=reset,_tc=toggleCpu,_pp=pickPiece;
@@ -3234,7 +3234,7 @@ $n('cmvR').onclick=async()=>{const r=cmList[cmCur];await cmTx('readwrite',s=>s.d
    Everything else (turns, scoring, the sun, the computer, singing, paddles) is shared. */
 const NEED=4,STGOAL=3;
 /* on TV, board colours are looked up here (brightest gray each may reach); slopes stay lighter than flat squares */
-const STV={'#2f9bff':.13,'#5fd42e':.27,'#2f9e1b':.5,'#9fe6ff':.72,'#5fd42f':.12,'#c47a3a':.33,'#9a5526':.2,'#ffb300':.6,'#ffffff':.2,'#fffffe':.46,'#e8262a':.62,'#8fe600':.13,'#dcff7a':.22,'#ffd21f':.36,'#ffe978':.43,'#ff70b8':.68};
+const STV={'#2f9bff':.13,'#5fd42e':.27,'#2f9e1b':.5,'#9fe6ff':.72,'#5fd42f':.12,'#45b01f':.3,'#348f16':.2,'#ffb300':.6,'#ffffff':.2,'#fffffe':.46,'#e8262a':.62,'#8fe600':.13,'#dcff7a':.22,'#ffd21f':.36,'#ffe978':.43,'#ff70b8':.68};
 const stCol=c=>new THREE.Color(DARK?tvG(STV[c]||.3):c).multiplyScalar(.84),stLn=()=>new THREE.LineBasicMaterial({color:DARK?tvG(.42):0});
 const stTone=(c,o)=>new THREE.MeshToonMaterial({color:stCol(c),gradientMap:GM,shadowSide:THREE.FrontSide,...o});
 /* every straight run of NEED squares on a w x h board; wrap = the columns join up around the globe */
@@ -3252,8 +3252,8 @@ function stGrass(root,L,n){const en=new Float32Array(n),B=L.filter(b=>!b.f),F=L.
   bm=B.length?[mk(GRG[0],gr,B.length),mk(GRG[1],pdInk,B.length)]:[],fm=F.length?[mk(FLG[0],gr,F.length),mk(FLG[1],pdInk,F.length),mk(FLG[2],new THREE.MeshToonMaterial({color:0xffffff,gradientMap:GM}),F.length),mk(FLG[3],stTone('#ffb300'),F.length)]:[];
  F.forEach((b,i)=>{const c=new THREE.Color(b.f);fm[2].setColorAt(i,c)});let last=null,wv=0;
  const sway=(dt,t,grow=1,turn=0)=>{if(last==null)last=turn;const w=dt>0?clp((turn-last)/dt,-6,6):0;last=turn;wv+=(w-wv)*Math.min(1,dt*8);const k=Math.exp(-dt*1.5);for(let i=0;i<n;i++)en[i]*=k;
-  [[B,bm],[F,fm]].forEach(([A,M])=>{A.forEach((b,i)=>{const e=b.a<0?.05:en[b.a]+.03;_ge.set(e*.45*Math.sin(t*9+b.ph*1.3),0,b.ln+wv*.13+e*.75*Math.sin(t*12*(b.a<0?.2:1)+b.ph));_gq.setFromEuler(_ge).premultiply(b.q);const s=Math.max(.001,grow);_gm.compose(b.p,_gq,_gv.set(s,b.h*s,s));M.forEach(m=>m.setMatrixAt(i,_gm))});M.forEach(m=>m.instanceMatrix.needsUpdate=true)})};
- sway(0,0);return{en,sway}}
+  [[B,bm],[F,fm]].forEach(([A,M])=>{A.forEach((b,i)=>{const e=b.a<0?.05+(b.e=(b.e||0)*k):en[b.a]+.03;_ge.set(e*.45*Math.sin(t*9+b.ph*1.3),0,b.ln+wv*.13+e*.75*Math.sin(t*12*(b.a<0&&b.e<.08?.2:1)+b.ph));_gq.setFromEuler(_ge).premultiply(b.q);const s=Math.max(.001,grow);_gm.compose(b.p,_gq,_gv.set(s,b.h*s,s));M.forEach(m=>m.setMatrixAt(i,_gm))});M.forEach(m=>m.instanceMatrix.needsUpdate=true)})};
+ sway(0,0);return{en,sway,brush(x,z){L.forEach(b=>{if(b.a<0&&(b.p.x-x)**2+(b.p.z-z)**2<1)b.e=1})}}}
 const clp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const STAGES=[
 {id:'world',name:'World',sub:'Planet Earth in 78 even squares. Drag to spin it.',bg:'#ffe000',n:78,lines:stLines(13,6,true),pitch:[a=>2-((a/13|0)>>1),a=>(a%13+(a/13|0)*3)%9],
@@ -3292,24 +3292,37 @@ const STAGES=[
    dirv(a,d){const la=lat(a/NC|0),lo=(a%NC)*DO;return new THREE.Vector3(Math.cos(lo)*d[0]+Math.sin(la)*Math.sin(lo)*d[1],-Math.cos(la)*d[1],-Math.sin(lo)*d[0]+Math.sin(la)*Math.cos(lo)*d[1])},/* its arms come from low on the sides and stay put while it spins */
    arm(i,up){const s=i?1:-1;return[new THREE.Vector3(s*1.72,-1.95,.1),new THREE.Vector3(s*2.62,-4.0+.95*up,1.1)]},armS:1.15,hw:3.5,hh:5.1,ty:-.15,spot}}},
 {id:'hill',name:'Hill',sub:'5 × 5 squares, all steps and slopes. A new hill every match.',bg:'#8fe0f5',n:25,lines:stLines(5,5,false),pitch:[(a,s)=>Math.min(2,Math.round(s.p.y/.6)),a=>a%9],
- make(root){const N=5,ST=.46,B0=.2,{lv,sl}=hillGen(N),tiles=[],top=[],ln=stLn(),wz_=stTone('#c47a3a'),wx_=stTone('#9a5526'),cols=[];
+ make(root){const N=5,ST=.46,B0=.2,{lv,sl}=hillGen(N),tiles=[],top=[],ln=stLn(),wz_=stTone('#45b01f'),wx_=stTone('#348f16'),cols=[];
   const cor=a=>{const s=sl[a];if(!s)return[0,0,0,0].map(()=>B0+lv[a]*ST);const lo=B0+s.a*ST,hi=B0+s.b*ST;/* corners: -x-z, +x-z, +x+z, -x+z */return s.x?[lo,hi,hi,lo]:[lo,lo,hi,hi]};
   for(let a=0;a<N*N;a++){const h=cor(a),x=a%N-2,z=(a/N|0)-2,c=[[-.5,-.5],[.5,-.5],[.5,.5],[-.5,.5]],T4=c.map(([u,v],i)=>[u,h[i],v]),B4=c.map(([u,v])=>[u,0,v]),
     tri=q=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(q.flat(),3));g.computeVertexNormals();return g},quad=(p,q,r,s)=>[p,q,r,p,r,s],
     gr=new THREE.Group(),lime=(x+z)&1,col=sl[a]?(lime?'#ffd21f':'#ffe978'):(lime?'#8fe600':'#dcff7a'),m=new THREE.Mesh(tri(quad(T4[3],T4[2],T4[1],T4[0])),stTone(col));
    m.userData={a,c:col};m.receiveShadow=m.castShadow=true;gr.add(m);tiles.push(m);
    const wz=new THREE.Mesh(tri([...quad(B4[3],B4[2],T4[2],T4[3]),...quad(B4[1],B4[0],T4[0],T4[1])]),wz_),wx=new THREE.Mesh(tri([...quad(B4[2],B4[1],T4[1],T4[2]),...quad(B4[0],B4[3],T4[3],T4[0])]),wx_);
-   [wz,wx].forEach(w=>{w.castShadow=w.receiveShadow=true;gr.add(w)});const E=[];for(let i=0;i<4;i++){const j=(i+1)%4;E.push(T4[i],T4[j],B4[i],T4[i])}
+   [wz,wx].forEach(w=>{w.castShadow=w.receiveShadow=true;gr.add(w)});const E=[];for(let i=0;i<4;i++){const j=(i+1)%4;E.push(T4[i],T4[j]);if(Math.abs(x+c[i][0])<2.4&&Math.abs(z+c[i][1])<2.4)E.push(B4[i],T4[i])}
    const eg=new THREE.BufferGeometry();eg.setAttribute('position',new THREE.Float32BufferAttribute(E.flat(),3));gr.add(new THREE.LineSegments(eg,ln));
    gr.position.set(x,0,z);gr.scale.y=.001;root.add(gr);cols.push(gr);top[a]=h}
-  /* the big hill underneath (ver.0.58): square where it meets the board, round a little further down, wider and wider to the ground */
-  const PR=[[0,3.35],[-.6,3.85],[-1.4,4.4],[-2.6,5.2],[-4,6.4],[-6,8.6],[-9,12.5],[-14,21]],rc_=y=>{let i=0;while(i<PR.length-2&&y<PR[i+1][0])i++;const[a,b]=[PR[i],PR[i+1]],k=clp((y-a[0])/(b[0]-a[0]),0,1);return a[1]+(b[1]-a[1])*k},
-   rad=(t,y)=>{const q=2.5/Math.max(Math.abs(Math.cos(t)),Math.abs(Math.sin(t))),k=clp(-y/1.15,0,1),s=k*k*(3-2*k);return q+(Math.max(rc_(y),q*(1-s))-q)*s};
-  const YS=[0,-.12,-.3,-.55,-.85,-1.2,-1.6,-2.1,-2.6,-3.2,-4,-5,-6,-7.5,-9,-11.5,-14],SEG=64,mp=[],mi=[];YS.forEach(y=>{for(let i=0;i<SEG;i++){const t=i/SEG*PI*2,r=rad(t,y);mp.push(new THREE.Vector3(Math.cos(t)*r,y,Math.sin(t)*r))}});
-  for(let v=0;v<YS.length-1;v++)for(let i=0;i<SEG;i++){const j=(i+1)%SEG,a=v*SEG+i,b=v*SEG+j,c=a+SEG,d=b+SEG;mi.push(a,b,c,b,d,c)}
-  const mg=new THREE.BufferGeometry().setFromPoints(mp);mg.setIndex(mi);mg.computeVertexNormals();const mm=new THREE.Mesh(mg,stTone('#5fd42f'));mm.receiveShadow=true;root.add(mm);
-  const hg=mg.clone(),hp_=hg.attributes.position,hn=mg.attributes.normal;for(let i=0;i<hp_.count;i++){const w=-.05+.105*clp((-hp_.getY(i)-.5)/.8,0,1);hp_.setXYZ(i,hp_.getX(i)+hn.getX(i)*w,hp_.getY(i)+Math.min(0,hn.getY(i))*w,hp_.getZ(i)+hn.getZ(i)*w)};root.add(new THREE.Mesh(hg,DARK?new THREE.MeshBasicMaterial({color:tvG(.42),side:THREE.BackSide}):pdInk));
-  root.add(new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints([[-2.5,-2.5],[2.5,-2.5],[2.5,2.5],[-2.5,2.5]].map(([x,z])=>new THREE.Vector3(x,.004,z))),ln));
+  /* the big hill (ver.0.59): it comes up to meet every edge square at that square's own height, so the board grows out of the grass.
+     square where it meets the board, round a little further down, wider and wider to the ground */
+  const PR=[[0,3.75],[-.35,4.35],[-.8,4.85],[-1.5,5.4],[-2.6,6.05],[-4,7],[-6,9],[-9,13],[-14,21]],rc_=y=>{let i=0;while(i<PR.length-2&&y<PR[i+1][0])i++;const[a,b]=[PR[i],PR[i+1]],k=clp((y-a[0])/(b[0]-a[0]),0,1);return a[1]+(b[1]-a[1])*k},
+   rad=(t,y)=>{const q=2.5/Math.max(Math.abs(Math.cos(t)),Math.abs(Math.sin(t))),k=clp(-y/1.15,0,1),s=1-(1-k)*(1-k);return q+(Math.max(rc_(y),q)-q)*s},fall=y=>{const k=clp(1+y/1.7,0,1);return k*k};
+  const RM=[],SB=4;/* the rim: every edge square's outer side, walked round the board */
+  [[0,-1,k=>k],[1,0,k=>k*N+N-1],[0,1,k=>(N-1)*N+N-1-k],[-1,0,k=>(N-1-k)*N]].forEach(([nx,nz,sq])=>{for(let k=0;k<N;k++){const a=sq(k),h=top[a],[h0,h1]=nx>0?[h[1],h[2]]:nx<0?[h[3],h[0]]:nz>0?[h[2],h[3]]:[h[0],h[1]];
+   for(let u=0;u<=SB;u++){const w=-2.5+k+u/SB,x=nx?nx*2.5:-nz*w,z=nz?nz*2.5:nx*w;RM.push({x,z,h:h0+(h1-h0)*u/SB,a,t:Math.atan2(z,x)})}}});
+  const M=RM.length,YS=[0,-.05,-.12,-.22,-.36,-.55,-.8,-1.1,-1.45,-1.85,-2.3,-2.9,-3.6,-4.5,-6,-8,-10.5,-14],blur=(A,n)=>{for(;n>0;n--)A=A.map((v,i)=>(A[(i+M-1)%M]+v*2+A[(i+1)%M])/4);return A},
+   HB=YS.map((y,v)=>v?blur(RM.map(q=>q.h),[0,1,3,6,11,18,28,40][v]||60):RM.map(q=>q.h)),mi=[];
+  HB.forEach((A,v)=>{if(v>3)for(let i=0;i<M;i++){const j=(i+1)%M;if(Math.abs(RM[i].x-RM[j].x)+Math.abs(RM[i].z-RM[j].z)<1e-5)A[i]=A[j]=(A[i]+A[j])/2}});
+  for(let v=0;v<YS.length-1;v++)for(let i=0;i<M;i++){const j=(i+1)%M,a=v*M+i,b=v*M+j,c=a+M,d=b+M;mi.push(a,b,c,b,d,c)}
+  const mg=new THREE.BufferGeometry(),mpA=new Float32Array(M*YS.length*3);mg.setAttribute('position',new THREE.BufferAttribute(mpA,3));mg.setIndex(mi);
+  /* e(a) = how far square a has grown out of the ground */
+  const grow=e=>{const av=tiles.reduce((q,_,a)=>q+e(a),0)/tiles.length;YS.forEach((y,v)=>RM.forEach((q,i)=>{const o=(v*M+i)*3,R=v?rad(q.t,y):0;mpA[o]=v?Math.cos(q.t)*R:q.x;mpA[o+1]=v?y+HB[v][i]*fall(y)*(v<4?(e(q.a)*(4-v)+av*v)/4:av):q.h*e(q.a);mpA[o+2]=v?Math.sin(q.t)*R:q.z}));mg.attributes.position.needsUpdate=true;mg.computeVertexNormals();
+   /* two squares share each rim point: give both copies one normal, or the outline splits open there */
+   const nA=mg.attributes.normal;for(let v=0;v<YS.length;v++)for(let i=0;i<M;i++){const a=v*M+i,b=v*M+(i+1)%M;if(Math.abs(mpA[a*3]-mpA[b*3])+Math.abs(mpA[a*3+2]-mpA[b*3+2])<1e-5&&Math.abs(mpA[a*3+1]-mpA[b*3+1])<.12){const x=nA.getX(a)+nA.getX(b),y=nA.getY(a)+nA.getY(b),z=nA.getZ(a)+nA.getZ(b),l=Math.hypot(x,y,z)||1;nA.setXYZ(a,x/l,y/l,z/l);nA.setXYZ(b,x/l,y/l,z/l)}}};grow(()=>1);
+  const mm=new THREE.Mesh(mg,stTone('#5fd42f'));mm.receiveShadow=true;mm.frustumCulled=false;root.add(mm);
+  const hg=mg.clone(),hp_=hg.attributes.position,hn=mg.attributes.normal;for(let i=0;i<hp_.count;i++){const w=-.05+.105*clp((-YS[i/M|0]-.2)/.6,0,1);hp_.setXYZ(i,hp_.getX(i)+hn.getX(i)*w,hp_.getY(i)+Math.min(0,hn.getY(i))*w,hp_.getZ(i)+hn.getZ(i)*w)}root.add(new THREE.Mesh(hg,DARK?new THREE.MeshBasicMaterial({color:tvG(.42),side:THREE.BackSide}):pdInk));
+  /* height of the grass at angle t, on the ring that started at height y */
+  const up=(t,y)=>{let b=0,bd=9,v=0;RM.forEach((q,i)=>{const d=Math.abs(angD(q.t,t));if(d<bd){bd=d;b=i}});const s=angD(t,RM[b].t),n=(b+1)%M,l=(b+M-1)%M,c=Math.abs(angD(RM[n].t,t))<Math.abs(angD(RM[l].t,t))?n:l,w=Math.min(1,Math.abs(s)/(Math.abs(angD(RM[c].t,RM[b].t))||1));
+   while(v<YS.length-2&&y<YS[v+1])v++;const f=clp((y-YS[v])/(YS[v+1]-YS[v]),0,1),H=u=>HB[u][b]*(1-w)+HB[u][c]*w;return y+(H(v)*(1-f)+H(v+1)*f)*fall(y)};
   /* its face looks out over one corner of the board; stickers are bent onto the slope */
   const FA=PI/4,on=(px,y,lift)=>{let f=0;for(let i=0;i<6;i++)f=Math.asin(clp(px/rad(FA-f,y),-.95,.95));const r=rad(FA-f,y)+lift;return new THREE.Vector3(Math.cos(FA-f)*r,y,Math.sin(FA-f)*r)};
   const decal=(w,h,y0,mat)=>{const g=new THREE.PlaneGeometry(w,h,16,12),p=g.attributes.position;for(let i=0;i<p.count;i++){const v=on(p.getX(i),p.getY(i)+y0,.05);p.setXYZ(i,v.x,v.y,v.z)}g.computeBoundingSphere();const m=new THREE.Mesh(g,mat);m.renderOrder=3;root.add(m)};
@@ -3318,18 +3331,18 @@ const STAGES=[
   /* meadow: tufts in the corners of the green squares, flowers on some, more of both down the hill */
   const L=[],q0=new THREE.Quaternion(),tuft=(a,p,s,f)=>{if(f){L.push({a,p,q:q0,ph:Math.random()*6,ln:(Math.random()-.5)*.3,h:s,f});return}for(let b=0;b<3;b++)L.push({a,p:p.clone().add(new THREE.Vector3((b-1)*.045,0,(b&1)*.03)),q:q0,ph:Math.random()*6,ln:(b-1)*.42,h:s*[.75,1.05,.85][b]})};
   for(let a=0;a<N*N;a++){const s=spot(a),cs=[[-.37,-.37],[.37,-.37],[.37,.37],[-.37,.37]].sort(()=>Math.random()-.5);cs.slice(0,sl[a]?1:2).forEach(([u,v],i)=>{const p=s.p.clone().add(new THREE.Vector3(u,s.gx*u+s.gz*v-.01,v));tuft(a,p,.85+Math.random()*.3,!sl[a]&&i===1&&Math.random()<.55?FLC[Math.random()*4|0]:null)})}
-  const FC=on(0,-2.2,0);for(let i=0;i<230;i++){const y=-.7-Math.pow(Math.random(),.8)*7.5,t=Math.random()*PI*2,r=rad(t,y),p=new THREE.Vector3(Math.cos(t)*r,y-.02,Math.sin(t)*r);if(p.distanceTo(FC)<2.15)continue;tuft(-1,p,1+Math.random()*.6,Math.random()<.42?FLC[Math.random()*4|0]:null)}
+  const FC=on(0,-2.2,0);for(let i=0;i<230;i++){const y=-.7-Math.pow(Math.random(),.8)*7.5,t=Math.random()*PI*2,r=rad(t,y),p=new THREE.Vector3(Math.cos(t)*r,up(t,y)-.02,Math.sin(t)*r);if(p.distanceTo(FC)<2.15)continue;tuft(-1,p,1+Math.random()*.6,Math.random()<.42?FLC[Math.random()*4|0]:null)}
   const G=stGrass(root,L,N*N),touch=(a,k)=>{const x=a%N,z=a/N|0;if(k>.3)for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)if((i||j)&&x+i>=0&&x+i<N&&z+j>=0&&z+j<N)G.en[(z+j)*N+x+i]=Math.max(G.en[(z+j)*N+x+i],k*.55);G.en[a]=Math.max(G.en[a],k)};
   const eg=(a,d)=>{const h=top[a];return d[0]>0?h[1]+h[2]:d[0]<0?h[0]+h[3]:d[1]>0?h[2]+h[3]:h[0]+h[1]};
-  return{tiles,cols,land:()=>true,touch,sway:G.sway,/* how high the hill is at a distance from the middle of the board: whoever falls off rolls down it */
-   roll(x,z){const t=Math.atan2(z,x),d=Math.hypot(x,z);let lo=-14,hi=0;for(let i=0;i<14;i++){const m=(lo+hi)/2;rad(t,m)<d?hi=m:lo=m}return hi},
+  return{tiles,cols,grow,brush:G.brush,land:()=>true,touch,sway:G.sway,/* how high the hill is at a distance from the middle of the board: whoever falls off rolls down it */
+   roll(x,z){const t=Math.atan2(z,x),d=Math.hypot(x,z);let lo=-14,hi=0;for(let i=0;i<14;i++){const m=(lo+hi)/2;rad(t,m)<d?hi=m:lo=m}return up(t,hi)},
    /* shoulder and hand for paddle 0 (left of the face) and 1 (right), in the hill's own space, so they turn with it */
    arm(i,up){const s=i?1:-1;return[on(s*1.75,-2.6,-.05),on(s*2.4,-2.7+.95*up,.95-.2*up)]},armS:.98,/* one step up is a hop, two are a wall; down is always fine */
    step(a,d){const x=a%N+d[0],z=(a/N|0)+d[1];if(x<0||x>=N||z<0||z>=N)return{to:-1,d};const to=z*N+x;return eg(to,[-d[0],-d[1]])-eg(a,d)>ST*3?null:{to,d}},
-   slide(a){const q=sl[a];if(!q)return-1;const k=q.b>q.a?-1:1;return a+(q.x?k:k*N)},dirv:(a,d)=>new THREE.Vector3(d[0],0,d[1]),hw:4.05,hh:6.3,ty:-.7,spot}}}];
+   slide(a){const q=sl[a];if(!q)return-1;const k=q.b>q.a?-1:1;return a+(q.x?k:k*N)},dirv:(a,d)=>new THREE.Vector3(d[0],0,d[1]),hw:4.05,hh:6.5,ty:-1.45,spot}}}];
 /* random heights (four levels), then some squares become slopes that join the squares on either side */
 function hillGen(N){for(let tr=0;tr<400;tr++){const px=Math.random()*N,pz=Math.random()*N,qx=Math.random()*N,qz=Math.random()*N,lv=[],sl={},fix=new Set();
-  for(let a=0;a<N*N;a++){const x=a%N,z=a/N|0,v=3.4*Math.exp(-((x-px)**2+(z-pz)**2)/3.2)+2.6*Math.exp(-((x-qx)**2+(z-qz)**2)/2.2)+Math.random()*1.1-.2;lv.push(Math.max(0,Math.min(3,Math.round(v))))}
+  for(let a=0;a<N*N;a++){const x=a%N,z=a/N|0,v=3.4*Math.exp(-((x-px)**2+(z-pz)**2)/3.2)+2.6*Math.exp(-((x-qx)**2+(z-qz)**2)/2.2)+Math.random()*1.1-.2;lv.push(Math.max(0,Math.min(x&&z&&x<N-1&&z<N-1?3:2,Math.round(v))))}
   const od=[...lv.keys()].sort(()=>Math.random()-.5);let n=0;const mx=4+(Math.random()*5|0);
   od.forEach(a=>{if(n>=mx||fix.has(a))return;const x=a%N,z=a/N|0,op=[];if(x>0&&x<N-1)op.push([a-1,a+1,true]);if(z>0&&z<N-1)op.push([a-N,a+N,false]);
    const o=op.filter(([p,q])=>!sl[p]&&!sl[q]&&Math.abs(lv[p]-lv[q])>=1&&Math.abs(lv[p]-lv[q])<=2)[0];if(!o)return;sl[a]={a:lv[o[0]],b:lv[o[1]],x:o[2]};fix.add(a).add(o[0]).add(o[1]);n++});
@@ -3428,7 +3441,7 @@ const stCanPush=()=>stFree()&&S.ch[S.turn]>=2&&!S.mvd;
 function stPush(p,d){if(!stCanPush()||p.type!==S.turn)return false;const P=stPlan(S.g,p.a,d);if(!P){SX.nope();return false}stAim(null);stArrows(null);const ps=P.mv.map(m=>S.pieces.find(q=>q.a===m.from));if(ps.some(q=>!q))return false;
  S.busy=1;S.ch[S.turn]=0;S.mvd=true;P.G.forEach((v,i)=>S.g[i]=v);let end=0;const rival=ps.some(q=>q.type!==p.type);
  P.mv.forEach((m,i)=>{const q=ps[i],t0=250+(i?40+i*85:0),A=S.b.spot(m.from),B=m.to<0?null:S.b.spot(m.to),C=m.end>=0&&m.end!==m.to?S.b.spot(m.end):null;
-  const ov=B&&S.b.globe&&A.up.dot(B.up)<Math.cos(.7)&&m.d[1];q.a=m.end;q.mv={t0:stT,pre:t0,first:!i,A,B,C,v:S.b.dirv(m.from,m.d),d1:B?(ov?640:430):S.b.roll?1700:1050,d2:C?430:0,ov,rival};const e=t0+q.mv.d1+q.mv.d2;end=Math.max(end,e);
+  const ov=B&&S.b.globe&&A.up.dot(B.up)<Math.cos(.7)&&m.d[1];q.a=m.end;q.mv={t0:stT,pre:t0,first:!i,A,B,C,v:S.b.dirv(m.from,m.d),d1:B?(ov?640:430):S.b.roll?2100:1050,d2:C?430:0,ov,rival};const e=t0+q.mv.d1+q.mv.d2;end=Math.max(end,m.to<0&&S.b.roll?t0+900:e);
   if(S.b.touch)stAfter(t0,()=>S.b.touch(m.from,.8));if(i)stAfter(t0,()=>{SX.push(P.mv.length);hitStop(Math.min(95,55+i*18));kickCam(.12+.04*i);buzz(20);q.sq=stT;const w=q.an.localToWorld(new THREE.Vector3(0,.6,0));for(let j=0;j<4;j++)stSpark(w.clone().add(new THREE.Vector3((Math.random()-.5)*.8,(Math.random()-.5)*.8,(Math.random()-.5)*.8)),0xffc21a,.42,300,j*20)});
   if(m.to<0)stAfter(t0+180,()=>SX.fall());if(C||ov)stAfter(t0+(C?q.mv.d1:60),()=>{sfx('slide',t=>sweep(t,820,300,.36,.1,'triangle'));stDust(q)})});
  stAfter(end+140,()=>{S.busy=0;stHot();stCheck();stPad()});stPad();return true}
@@ -3449,7 +3462,10 @@ function stMove(p,dt,now){const m=p.mv,gr=p.grp,u=gr.userData,an=p.an,t=stT-m.t0
  if(p.sq!=null){const k=(stT-p.sq)/380;if(k>=1)p.sq=null;else sq*=1-.3*Math.cos(k*PI*3)*(1-k)**2}
  gr.scale.set(1/Math.sqrt(sq),sq,1/Math.sqrt(sq));gr.position.set(0,y,0);gr.rotation.set(rx,ry,rz);
  const am=!m.first&&t>=m.pre?(fall?1:Math.sin(Math.min(1,k1)*PI)):0,tf=t/1000;
- if(fall&&k1>0&&S.b.roll){const o=1.1*k1+8.5*k1*k1,t2=k1*3.2;an.position.copy(A.p).addScaledVector(m.v,o);const gy=Math.abs(an.position.x)>2.5||Math.abs(an.position.z)>2.5?S.b.roll(an.position.x,an.position.z):0,e2=Math.min(1,k1*5);an.position.y=Math.max(gy+.1,A.p.y+(gy-A.p.y)*e2*e2)+Math.abs(Math.sin(t2*PI))*.75*(1-k1*.4);const rl=k1*k1*16+k1*4;gr.rotation.set(m.v.z*rl,ry,-m.v.x*rl)}else if(fall&&k1>0){const o=k1*2.3;an.position.copy(A.p).addScaledVector(m.v,o);an.position.y+=.5*Math.sin(Math.min(1,k1*3)*PI)*(1-k1)-k1*k1*15;gr.rotation.set(k1*5,ry+k1*3,k1*6)}
+ if(fall&&k1>0&&S.b.roll){/* over the edge, a couple of bounces, then head over heels down the grass and off the screen */
+  const o=1.3*k1+13*k1*k1,out=clp(o/.55,0,1),RB=.52;an.position.copy(A.p).addScaledVector(m.v,o);const x=an.position.x,z=an.position.z,gy=Math.abs(x)>2.5||Math.abs(z)>2.5?S.b.roll(x,z):A.p.y,b1=clp(o/1.5,0,1),b2=clp((o-1.5)/2.1,0,1),b3=clp((o-3.6)/2.6,0,1);
+  an.position.y=A.p.y+(gy-A.p.y)*out+.42*Math.sin(b1*PI)+.5*Math.sin(b2*PI)+.3*Math.sin(b3*PI);const th=o/RB*.8;_sq.setFromAxisAngle(_s1.set(m.v.z,0,-m.v.x),th).multiply(new THREE.Quaternion().setFromAxisAngle(_sY,ry));gr.quaternion.copy(_sq);
+  /* turn about the middle of the body, not the feet */_s2.set(0,.6,0).applyQuaternion(_sq);gr.position.set(-_s2.x,RB+(.6-RB)*(1-out)-_s2.y,-_s2.z);S.b.brush(x,z);[1.5,3.6,6.2].forEach((q,i)=>{if(o>q&&(m.bn||0)===i){m.bn=i+1;stDust(p);SX.clunk()}})}else if(fall&&k1>0){const o=k1*2.3;an.position.copy(A.p).addScaledVector(m.v,o);an.position.y+=.5*Math.sin(Math.min(1,k1*3)*PI)*(1-k1)-k1*k1*15;gr.rotation.set(k1*5,ry+k1*3,k1*6)}
  u.arms.forEach((a,i)=>a.rotation.set(Math.sin(tf*17+i*2.3)*1.2*am,0,(i?-1:1)*(1+Math.cos(tf*13+i)*.9)*.8*am));u.feet.forEach((f,i)=>{f.position.x=u.fx[i];f.position.z=0;f.rotation.set(Math.sin(tf*(m.first?20:15)+i*3)*(m.first&&t>m.pre?.7*Math.sin(k1*PI):am),0,0)});
  if(k1>=1&&(!m.d2||k2>=1)){p.mv=null;eym.map=eyesTex(p.type,0,u.ev);eym.needsUpdate=true;p.bc=false;u.arms.forEach(a=>a.rotation.set(0,0,0));if(fall){stRemove(p);return}
   const sp=S.b.spot(p.a);an.position.copy(sp.p);an.quaternion.setFromUnitVectors(_sY,sp.up);an.scale.setScalar(sp.s);an.userData=p.sp=sp;p.vf=clp(S.D.pitch[0](p.a,sp),0,2);p.sq=stT;stFoot(p,1);SX.clunk()}}
@@ -3535,7 +3551,7 @@ function stStep(rn){const dt0=Math.min(.05,Math.max(0,(rn-stLast)/1000));stLast=
  if(b.globe){if(S.aimR){const k=1-Math.exp(-dt*6);S.yaw+=(S.aimR.yaw-S.yaw)*k;S.tilt+=(S.aimR.tilt-S.tilt)*k;if(Math.abs(S.aimR.yaw-S.yaw)+Math.abs(S.aimR.tilt-S.tilt)<.004)S.aimR=null}
   else if(!stPt.dn){S.yaw+=S.vy*dt;S.tilt=clp(S.tilt+S.vt*dt,-1.35,1.35);const q=Math.exp(-dt*2.6);S.vy*=q;S.vt*=q}
   S.root.scale.setScalar(Math.max(.001,eob(clp(age/600,0,1))))}
- else{if(!stPt.dn){S.az+=S.vy*dt;const q=Math.exp(-dt*3.5);S.vy*=q}b.cols.forEach((c,i)=>{c.scale.y=Math.max(.001,eob(clp((age-(i%5+(i/5|0))*45)/420,0,1)))})}
+ else{if(!stPt.dn){S.az+=S.vy*dt;const q=Math.exp(-dt*3.5);S.vy*=q}const e=i=>Math.max(.001,eob(clp((age-(i%5+(i/5|0))*45)/420,0,1)));if(!b.up){b.cols.forEach((c,i)=>{c.scale.y=e(i)});b.grow(e);b.up=age>900}}
  const d=stCam(innerWidth/innerHeight);
  S.pieces.slice().forEach(p=>{stPose(p,dt,now);if(b.globe){p.an.getWorldQuaternion(_sq);p.an.visible=_s1.copy(_sY).applyQuaternion(_sq).z>-.8}});
  if(S.gh){const y=stFace({an:S.gh}),r=y+(idle(S.gh.grp,now/1000,S.gh.type)-az)*.5;S.gh.grp.position.set(0,0,0);S.gh.grp.rotation.set(0,r,0);stFeet(S.gh.grp,S.gh.userData,r)}
