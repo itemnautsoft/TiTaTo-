@@ -157,7 +157,7 @@ body.tut>*:not(#tut):not(#c):not(#tv){visibility:hidden!important}
 <div id="cfb">✓</div>
 <div id="mnu"><div id="mnb"><h3>Menu</h3><button id="mnO">Story mode</button><button id="mnR">New game</button><button id="mnT">Tutorial</button><button id="mnM">Music: track</button><button id="mnS">Sounds: on</button><button id="mnK">Compose</button><button id="mnD">Dark mode: off</button><button id="mnC">Colors</button><button id="mnP">Camera roll</button><button id="mnF">Move confirm: off</button><button id="mnN">Mode: classic</button><button id="mnX">Close</button></div></div>
 <div id="cmf"></div><div id="cmr"><div id="cmh"><b>Camera roll</b><button id="cmS">📸 Snap now</button><button id="cmL">🎬 Film it again</button><button id="cmK">★ Share kept</button><button id="cmA"></button><button id="cmV"></button><button id="cmZ"></button></div><button id="cmX">✕</button><div id="cmg"></div><div id="cmv"><div id="cmvm"></div><div id="cmvb"><button id="cmvP">‹</button><button id="cmvK">☆ Keep</button><button id="cmvH">Share</button><button id="cmvD">Save</button><button id="cmvR">Delete</button><button id="cmvN">›</button><button id="cmvX">✕</button></div></div></div><div id="cs"><div id="cst"></div><div id="csp"><div class="row"><button id="csO" class="on">O</button><button id="csX">X</button></div><div class="row"><button id="csP" class="on">Primary</button><button id="csS">Secondary</button></div><label>Hue</label><input type="range" id="csH" min="0" max="360"><label>Saturation</label><input type="range" id="csA" min="0" max="100"><label>Brightness</label><input type="range" id="csL" min="10" max="100"><button id="csd">Done</button></div></div>
-<div id="ver">ver.0.60</div>
+<div id="ver">ver.0.61</div>
 <header><div id="st"></div><div id="sw"></div><button id="rs" aria-label="Restart">↻</button><button id="mu" aria-label="Music" aria-pressed="true">♪</button></header>
 <canvas id="c"></canvas><div id="tv"></div>
 <canvas id="pan" width="440" height="340"></canvas>
@@ -1491,7 +1491,7 @@ function drawQR(c,u){const q=new QRC(-1,1);q.addData(u);q.make();const n=q.getMo
 function showQR(){drawQR(document.getElementById('qrc'),location.href.split('#')[0].split('?')[0]);document.getElementById('qro').classList.add('on')}
 document.getElementById('qro').addEventListener('click',()=>document.getElementById('qro').classList.remove('on'));
 /* ---------- online play (2 phones, PeerJS) ---------- */
-const BUILD='0.60',net={on:false,me:0,conn:null,peer:null,q:[],start:false,inn:false};
+const BUILD='0.61',net={on:false,me:0,conn:null,peer:null,q:[],start:false,inn:false};
 const $n=i=>document.getElementById(i),nSt=t=>{$n('nts').textContent=t||''};
 const snap=()=>g.join('')+'|'+mvd+'|'+turn+'|'+pieces.length+'|'+lockT+'|'+CH+'|'+FL+'|'+pieces.filter(p=>p.sh).length;
 const _pl=place,_df=doFlick,_dr=doRot,_rs=reset,_tc=toggleCpu,_pp=pickPiece;
@@ -3424,7 +3424,7 @@ function stBuild(D){const root=new THREE.Group(),b=D.make(root);S4.add(root);S4.
 const LAof=D=>D.la||(D.la=Array.from({length:D.n},(_,a)=>D.lines.filter(L=>L.includes(a))));
 function stDrop(s){if(!s)return;S4.remove(s.root);s.root.traverse(o=>{if(s.b.tiles.includes(o)){o.geometry.dispose();o.material.dispose()}})}
 function stClearFx(){stFx.splice(0).forEach(f=>{if(f.upd)try{f.kill()}catch(e){}})}
-function stMatch(first){const D=S.D,keep={yaw:S.yaw,tilt:S.tilt,az:S.az,el:S.el,zoom:S.zoom};stClearFx();if(S.sun)S4.remove(S.sun.root);stDrop(S);S=Object.assign(stBuild(D),keep,{turn:first,first});g=S.g;pieces=S.pieces;$n('styE').classList.remove('on');SX.grow();stPad()}
+function stMatch(first){const D=S.D,keep={yaw:S.yaw,tilt:S.tilt,az:S.az,el:S.el,zoom:S.zoom};stClearFx();if(S.sun)stSunOff(S.sun);stDrop(S);S=Object.assign(stBuild(D),keep,{turn:first,first});g=S.g;pieces=S.pieces;$n('styE').classList.remove('on');SX.grow();stPad()}
 function stAnchor(a){const sp=S.b.spot(a),an=new THREE.Group();an.position.copy(sp.p);an.quaternion.setFromUnitVectors(_sY,sp.up);an.scale.setScalar(sp.s);an.userData=sp;return an}
 function stPut(a,type,still){const an=stAnchor(a),grp=makePiece(type,false),p={a,type,an,grp,sp:an.userData,t0:stT,ph:Math.random()*6.28,done:!!still,yaw:null};p.tt=p.ph;p.vf=clp(S.D.pitch[0](a,p.sp),0,2);grp.userData.fx=grp.userData.feet.map(f=>f.position.x);an.add(grp);S.root.add(an);S.pieces.push(p);S.g[a]=type+1;
  if(!type&&!still){const h=new THREE.Mesh(new THREE.CircleGeometry(.36,22),new THREE.MeshBasicMaterial({color:0,transparent:true,depthWrite:false}));h.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),new THREE.Vector3(-p.sp.gx,1,-p.sp.gz).normalize());h.position.y=.02;an.add(h);p.hole=h}
@@ -3498,45 +3498,59 @@ function stShake(){S.busy=1;SX.thud();kickCam(.3);S.pieces.slice().forEach((p,i)
  stAfter(1100+S.pieces.length*22,()=>{S.busy=0;if(S.b.cols){const q=S.pts,c=S.ch,f=S.turn;stMatch(f);S.pts=q;S.ch=c;stPad()}})}
 function stRemove(p){const s=S;if(!s)return;p.an.parent&&p.an.parent.remove(p.an);const i=s.pieces.indexOf(p);if(i>=0)s.pieces.splice(i,1);if(s.g[p.a]===p.type+1&&!s.pieces.some(q=>q.a===p.a))s.g[p.a]=0}
 
-/* ---- the sun flies to the end of the line and shoots along it; the ray bends with the ground, round the globe and over the steps (ver.0.60) ---- */
 function stSun(){const s=tSun(S4);tSuns.pop();const f=new THREE.Group(),kids=s.root.children.slice(2);kids.forEach(k=>f.add(k));f.children.forEach(k=>k.position.z-=2.1);f.scale.set(4.6,4.6,1);f.position.z=2.12;s.root.add(f);
  s.st=s.eyes.map(e=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(.12,.12),new THREE.MeshBasicMaterial({map:eyeStarTex(),transparent:true,opacity:0,depthWrite:false}));m.position.z=.004;m.renderOrder=4;e.add(m);return m});s.root.add(new THREE.Mesh(new THREE.SphereGeometry(2.24,20,14),pdInk));
  s.k=0;s.fire=0;return s}
-const SUNR=.8;
+/* ---- the sun makes a bombing run (ver.0.61): it flies over the line from end to end, its ray pointing straight down, and everyone it passes over blows up ---- */
+const SUNR=.74;
 /* where the globe will have turned to once it looks at a line; the hill stays where it is */
-function stLineAim(L){const m=new THREE.Vector3();L.forEach(a=>m.add(S.b.spot(a).p));m.normalize();const la=Math.asin(m.y),lo=Math.atan2(m.x,m.z);return{yaw:S.yaw+angD(S.yaw,-lo),tilt:clp(S.tilt,la-.7,la+.2)}}
-/* everything one shot needs, in the board's own space: the characters in firing order, and the spot the sun fires from */
-function stShot(L){const b=S.b,aim=b.globe?stLineAim(L):null,M=new THREE.Matrix4();if(aim)M.makeRotationFromEuler(new THREE.Euler(aim.tilt,aim.yaw,0,'XYZ'));
- const body=a=>{const q=b.spot(a);return q.p.clone().addScaledVector(q.up,.62*q.s)},scr=v=>v.clone().applyMatrix4(M).project(cam4),depth=v=>v.clone().applyMatrix4(M).distanceTo(cam4.position);
- let C=L.slice(),P=C.map(body);const dd=depth(P[0])-depth(P[3]);if(Math.abs(dd)>1?dd<0:scr(P[0]).y<scr(P[3]).y-.02){C.reverse();P.reverse()}/* it fires towards you, or else from above, so you see its face */
- const d=P[0].clone().sub(P[1]).normalize(),up=b.spot(C[0]).up,lift=new THREE.Vector3(0,.8,.75).applyQuaternion(cam4.quaternion).applyMatrix4(M.clone().invert()),t=Math.tan(cam4.fov*PI/360);let pos;
- /* a step back from the line; where the screen is too narrow for that, closer and higher instead */
- for(let k=0;k<=12;k++){pos=P[0].clone().addScaledVector(d,1.75-k*.19).addScaledVector(up,.45*(1-k/12)).addScaledVector(lift,k*.15);const q=scr(pos),z=depth(pos)*t;if(Math.abs(q.x)<1-SUNR*1.05/(z*cam4.aspect)&&q.y<.74-SUNR/z)break}
- return{L:C,P,pos,aim,d:d.negate()}}
-/* the ray: a tube through the characters that carries on past the last one. draw(tail, head) shows a piece of it */
-function stBeam(s,sh){const m=S.root.worldToLocal(s.root.localToWorld(new THREE.Vector3(0,-.35,2.0))),n=sh.P.length,out=sh.P[n-1].clone().sub(sh.P[n-2]).normalize(),pt=[m,...sh.P];[1.6,5,14,34].forEach(q=>pt.push(sh.P[n-1].clone().addScaledVector(out,q)));
- const c=new THREE.CatmullRomCurve3(pt,false,'centripetal'),SEG=230,RD=10,g=new THREE.Group();[[.2,0,1],[.15,0xffd54a,1],[.34,0xffd54a,.3]].forEach(([r,col,o],i)=>{const q=new THREE.Mesh(new THREE.TubeGeometry(c,SEG,r,RD,false),new THREE.MeshBasicMaterial({color:col,transparent:o<1,opacity:o,depthWrite:o===1,side:i?THREE.FrontSide:THREE.BackSide}));q.frustumCulled=false;q.renderOrder=o<1?6:0;g.add(q)});const tip=[[.2,0],[.15,0xffd54a]].map(([r,col],i)=>{const q=new THREE.Mesh(new THREE.SphereGeometry(r,14,10),new THREE.MeshBasicMaterial({color:col,side:i?THREE.FrontSide:THREE.BackSide}));g.add(q);return q});S.root.add(g);
- const at=sh.P.map(p=>{let b=0,bd=9;for(let i=0;i<=SEG;i++){const D=c.getPointAt(i/SEG).distanceTo(p);if(D<bd){bd=D;b=i/SEG}}return b});
- const draw=(a,b)=>{const i=Math.floor(clp(a,0,1)*SEG),j=Math.ceil(clp(b,0,1)*SEG);g.visible=j>i;g.children.forEach((q,n)=>{if(n<3)q.geometry.setDrawRange(i*RD*6,(j-i)*RD*6)});tip.forEach(q=>c.getPointAt(j/SEG,q.position))};draw(0,0);
- return{at,draw,kill(){g.parent&&g.parent.remove(g);g.children.forEach(q=>{q.geometry.dispose();q.material.dispose()})}}}
-function stSunShow(ws){const N=ws.length,cells=[...new Set(ws.flat())],pc={},last={},seen=[0,0],lit=new Set();cells.forEach(c=>pc[c]=S.pieces.find(p=>p.a===c));ws.forEach((L,i)=>L.forEach(c=>last[c]=i));let who=S.g[ws[0][0]]-1;const owner=ws.map(L=>S.g[L[0]]-1);
- S.busy=1;S.hush=true;const s=S.sun=stSun();stAim(null);cells.forEach(c=>{const p=pc[c];if(p){p.sc=true;p.cheer=stT}});dmBig();
- const GAP=N>1?Math.max(1000,Math.min(1500,5200/(N-1))):0;
- ws.forEach((L,i)=>stAfter(i?i*GAP+60:1,()=>{const sh=stShot(L);if(sh.aim){S.aimR=sh.aim;S.vy=S.vt=0}
-  s.from=s.to;s.to=sh;s.mv=0;if(!i)SX.charge();
-  stFxAdd(i?440:560,k=>{s.mv=k},()=>{s.mv=1});stFxAdd(200,k=>{s.fire=Math.max(s.fire,k)},()=>{s.fire=1},i?300:470);
-  stAfter(i?540:760,()=>{SX.beam();buzz(40);kickCam(.16);const B=stBeam(s,sh),HT=520,top=B.at[3];s.bm=B;let n=0;
-   /* the head runs along the line, everyone it touches turns gold */
-   stFxAdd(HT,k=>{B.draw(0,k*top*1.25);kickCam(.03);while(n<4&&k*top*1.25>=B.at[n]){const c=sh.L[n++],p=pc[c];if(p&&!lit.has(c)){lit.add(c);stGold(p)}}},()=>stFxAdd(150,k=>B.draw(0,top*1.25+(1-top*1.25)*k)));
-   stFxAdd(260,k=>B.draw(k*k,1),()=>{B.kill();s.bm=null},HT+200);
-   stAfter(HT+130,()=>{sh.L.forEach(c=>{const p=pc[c];if(p&&last[c]===i)stPop(p)});const o=owner[i];S.pts[o]=Math.min(99,S.pts[o]+(seen[o]++?2:1));if(S.pts[0]!==S.pts[1])who=S.pts[1]>S.pts[0]?1:0;SX.clear(i+1);hitStop(i<N-1?70:110);kickCam(.26);buzz([40,30,60]);stPad(who);
-    if(i<N-1)stFxAdd(200,k=>{s.fire=1-.5*k});else{stFxAdd(260,k=>{s.fire=1-k},()=>{s.fire=0;s.smile=true;s.wink=stT+200},120);if(Math.max(...S.pts)>=STGOAL&&S.pts[0]!==S.pts[1])S.over=true}})})}));
- const end=(N-1)*GAP+(N>1?600:760)+520+130+720;
- /* off it goes, sometimes once around first, leaving stars */
- stAfter(end,()=>{s.orb=Math.random()<.5;s.od=Math.random()<.5?1:-1;s.p0=s.root.position.clone();stFxAdd(s.orb?1500:650,k=>{s.bye=k},()=>{S4.remove(s.root);if(S&&S.sun===s)S.sun=null})});
- stAfter(end+120,()=>{S.busy=0;S.hush=false;if(S.over)stEnd(who);else stPad()})}
+function stLineAim(L){const m=new THREE.Vector3();L.forEach(a=>m.add(S.b.spot(a).p));m.normalize();const la=Math.asin(m.y),lo=Math.atan2(m.x,m.z);return{yaw:S.yaw+angD(S.yaw,-lo),tilt:clp(S.tilt,la-.55,la+.25)}}
+/* one run, in the board's own space: fly = the sun's path, gnd = where the ray digs in. Both pass square n of the line at (n+1)/5 */
+function stRun(L,from){const b=S.b,aim=b.globe?stLineAim(L):null,M=new THREE.Matrix4();if(aim)M.makeRotationFromEuler(new THREE.Euler(aim.tilt,aim.yaw,0,'XYZ'));const Mi=M.clone().invert(),scr=v=>v.clone().applyMatrix4(M).project(cam4),
+  cu=new THREE.Vector3(0,1,0).applyQuaternion(cam4.quaternion).applyMatrix4(Mi);let C=L.slice();const p=a=>b.spot(a).p,A=scr(p(C[0])),E=scr(p(C[3]));
+ /* from the top of the screen down, so it never hides the ones still to come; level lines start on the side it is on */
+ const flip=Math.abs(A.y-E.y)>.07?A.y<E.y:from?from.distanceTo(p(C[0]))>from.distanceTo(p(C[3])):Math.random()<.5;if(flip)C.reverse();
+ const G=C.map(a=>p(a).clone()),ex=(a,c,k)=>{const q=a.clone().addScaledVector(a.clone().sub(c),k);return b.globe?q.setLength(a.length()):q},g=[ex(G[0],G[1],1),...G,ex(G[3],G[2],1)],
+  path=h=>g.map(q=>{const up=b.globe?q.clone().normalize():new THREE.Vector3(0,1,0);return q.clone().addScaledVector(up.multiplyScalar(.7).addScaledVector(cu,.95).normalize(),h)}),
+  cv=P=>new THREE.CatmullRomCurve3(P,false,'centripetal');
+ /* as high as fits under the words at the top */
+ let H=2.65,f=path(H);while(H>1.95&&f.slice(1,5).some(q=>scr(q).y>.6))f=path(H-=.1);
+ if(!b.globe){const top=Math.max(...f.map(q=>q.y));f.forEach(q=>q.y+=(top-q.y)*.6)}/* over the steps it flies nearly level */
+ let st=from;if(!st){const a=scr(f[0]),e=scr(f[5]);st=new THREE.Vector3(a.x<e.x-.05||(Math.abs(a.x-e.x)<=.05&&Math.random()<.5)?-1.9:1.9,Math.min(1.15,a.y+.35),a.z).unproject(cam4).applyMatrix4(Mi)}
+ return{L:C,aim,fly:cv(f),gnd:cv(g),st,v0:f[1].clone().sub(f[0]).multiplyScalar(5),v1:f[5].clone().sub(f[4]).multiplyScalar(5)}}
+const _rG=(()=>{const g=new THREE.CylinderGeometry(1,.6,1,16,1,true);g.translate(0,.5,0);return g})(),_rS=new THREE.SphereGeometry(1,18,10);
+/* the ray: gold with a black edge and a soft glow, and a boiling spot where it hits */
+function stRay3(){const g=new THREE.Group(),bar=new THREE.Group(),hot=new THREE.Group(),mk=(G,c,o,back)=>new THREE.Mesh(G,new THREE.MeshBasicMaterial({color:c,transparent:o<1,opacity:o,depthWrite:o===1,side:back?THREE.BackSide:THREE.FrontSide}));
+ [[.27,0,1,1],[.215,0xffd54a,1],[.1,0xfffbe0,.9],[.48,0xffd54a,.3]].forEach(([r,c,o,k])=>{const m=mk(_rG,c,o,k);m.scale.set(r,1,r);if(o<1)m.renderOrder=6;bar.add(m)});
+ [[.5,0,1,1],[.44,0xffb300,1],[.75,0xffd54a,.3]].forEach(([r,c,o,k])=>{const m=mk(_rS,c,o,k);m.scale.set(r,r*.5,r);if(o<1)m.renderOrder=6;hot.add(m)});g.add(bar,hot);g.visible=false;S4.add(g);return{g,bar,hot,on:0}}
+function stSunShow(ws){const N=ws.length,cells=[...new Set(ws.flat())],pc={},last={},seen=[0,0],lit=new Set();cells.forEach(c=>pc[c]=S.pieces.find(p=>p.a===c));ws.forEach((L,i)=>L.forEach(c=>last[c]=i));let who=S.g[ws[0][0]]-1;const owner=ws.map(L=>S.g[L[0]]-1),
+  RT=N>4?650:N>1?900:1100,TT=N>4?380:560,T0=820;S.old=S.sun;const s=S.sun=stSun();
+ S.busy=1;S.hush=true;stAim(null);cells.forEach(c=>{const p=pc[c];if(p){p.sc=true;p.cheer=stT}});dmBig();s.ray=stRay3();
+ ws.forEach((L,i)=>stAfter(i?T0+i*RT+(i-1)*TT+1:1,()=>{const r=stRun(L,s.loc),D=i?TT:T0,A=r.st,B=r.fly.getPoint(0),vA=(s.v||r.v0.clone().multiplyScalar(1/RT)).clone().multiplyScalar(D),vB=r.v0.clone().multiplyScalar(D/RT);if(r.aim){S.aimR=r.aim;S.vy=S.vt=0}
+  if(!i)SX.charge();
+  /* swing in, already at full speed when the line begins */
+  const swing=k=>{const a=k*k,c=a*k;s.loc=A.clone().multiplyScalar(2*c-3*a+1).addScaledVector(vA,c-2*a+k).addScaledVector(B,3*a-2*c).addScaledVector(vB,c-a);if(S.b.globe&&s.loc.length()<3.9)s.loc.setLength(3.9)};swing(0);
+  stFxAdd(D,swing);stFxAdd(220,k=>{s.fire=Math.max(s.fire,k)},()=>{s.fire=1},D-260);
+  stFxAdd(RT,k=>{s.loc=r.fly.getPoint(k);s.gnd=r.gnd.getPoint(k);s.ray.on=clp((k-.09)/.05,0,1)*clp((.93-k)/.05,0,1)},()=>{s.ray.on=0;s.v=r.v1.clone().multiplyScalar(1/RT)},D);
+  stAfter(D+RT*.1,()=>{SX.beam();buzz(40)});
+  r.L.forEach((c,n)=>stAfter(D+RT*(n+1)/5-20,()=>{const p=pc[c];if(!p)return;if(last[c]===i)stBlast(p,n);else if(!lit.has(c)){lit.add(c);stGold(p)}
+   if(n<3)return;const o=owner[i];S.pts[o]=Math.min(99,S.pts[o]+(seen[o]++?2:1));if(S.pts[0]!==S.pts[1])who=S.pts[1]>S.pts[0]?1:0;SX.clear(i+1);buzz([40,30,60]);stPad(who);
+   if(i<N-1)stFxAdd(200,k=>{s.fire=1-.5*k},null,RT*.14);else{stFxAdd(240,k=>{s.fire=1-k},()=>{s.fire=0;s.smile=true;s.wink=stT+260},RT*.14);if(Math.max(...S.pts)>=STGOAL&&S.pts[0]!==S.pts[1])S.over=true}}))}));
+ /* and off it goes, sometimes once around first, leaving stars */
+ const end=T0+N*RT+(N-1)*TT+2;
+ stAfter(end,()=>{s.p0=s.root.position.clone();s.v0=S.root.localToWorld(s.loc.clone().add(s.v||new THREE.Vector3())).sub(S.root.localToWorld(s.loc.clone()));s.orb=Math.random()<.5;s.od=s.p0.x*s.v0.z-s.p0.z*s.v0.x>=0?1:-1;s.bT=s.orb?1650:900;stFxAdd(s.bT,k=>{s.bye=k},()=>{stSunOff(s);if(S&&S.sun===s)S.sun=null})});
+ stAfter(end+320,()=>{S.busy=0;S.hush=false;if(S.over)stEnd(who);else stPad()})}
+function stSunOff(s){S4.remove(s.root);if(s.ray)S4.remove(s.ray.g)}
 function stGold(p){const u=p.grp.userData,c0=u.all[0].color.clone(),c1=u.all[1].color.clone(),G=new THREE.Color(0xffe14a),G2=new THREE.Color(0xffb300);SX.twinkle();stFxAdd(160,k=>{u.all[0].color.copy(c0).lerp(G,k);u.all[1].color.copy(c1).lerp(G2,k);p.puff=1+.14*Math.sin(k*PI)})}
-function stPop(p){stFxAdd(190,k=>{p.puff=1+.4*k*k},()=>{const P=p.an.localToWorld(new THREE.Vector3(0,.6,0));for(let j=0;j<7;j++)stSpark(P.clone().add(new THREE.Vector3((Math.random()-.5)*1.2,(Math.random()-.5)*1.2,(Math.random()-.5)*1.2)),j&1?0xffc21a:0xffffff,.6,520,j*25);stRemove(p)})}
+/* a direct hit: gold, swell, bang, with a ring running over the ground */
+const _kR=[new THREE.RingGeometry(.74,1.04,36),new THREE.RingGeometry(.8,.98,36)];
+function stBlast(p,n){const u=p.grp.userData;u.all[0].color.set(0xffe14a);u.all[1].color.set(0xffb300);SX.thud();SX.twinkle();kickCam(.2+.03*n);hitStop(n<3?28:80);
+ const rg=new THREE.Group();_kR.forEach((G,i)=>{const m=new THREE.Mesh(G,new THREE.MeshBasicMaterial({color:i?0xffd54a:0,transparent:true,side:THREE.DoubleSide,depthWrite:false}));m.rotation.x=-PI/2;m.position.y=.09+i*.012;m.renderOrder=3+i;rg.add(m)});rg.position.copy(p.an.position);rg.quaternion.copy(p.an.quaternion);rg.scale.setScalar(.01);S.root.add(rg);const R=S.root;
+ stFxAdd(430,k=>{rg.scale.setScalar(.2+1.25*(1-(1-k)**2));rg.children.forEach(m=>m.material.opacity=1-k*k)},()=>R.remove(rg));
+ stFoot(p,1);stDust(p);stFxAdd(130,k=>{p.puff=1+.45*k},()=>{const P=p.an.localToWorld(new THREE.Vector3(0,.6,0)),up=new THREE.Vector3(0,1,0).applyQuaternion(p.an.getWorldQuaternion(new THREE.Quaternion()));
+  for(let j=0;j<11;j++)stSpark(P.clone().add(new THREE.Vector3((Math.random()-.5)*1.5,(Math.random()-.5)*1.3,(Math.random()-.5)*1.5)).addScaledVector(up,Math.random()*.6),[0xffc21a,0xffffff,0xff8a1a][j%3],.45+Math.random()*.4,520,j*16);
+  for(let j=0;j<5;j++){const m=new THREE.Sprite(new THREE.SpriteMaterial({map:puffT,transparent:true})),v=new THREE.Vector3(Math.random()-.5,Math.random()-.5,Math.random()-.5).multiplyScalar(1.5).addScaledVector(up,.5+Math.random()*.6);m.scale.setScalar(.01);S4.add(m);stFxAdd(560,k=>{const e=1-(1-k)**2;m.position.copy(P).addScaledVector(v,e);m.scale.setScalar(.35+.65*e);m.material.opacity=1-k},()=>{S4.remove(m);m.material.dispose()},j*14)}
+  stRemove(p)})}
 function stEnd(who){S.pieces.forEach(p=>{if(p.type===who)p.party=true});SX.grow();$n('styE').querySelector('b').textContent=(who?'X':'O')+' wins!';$n('styE').classList.add('on');stPad();
  for(let i=0;i<34;i++){const v=new THREE.Vector3((Math.random()-.5)*S.b.hw*2,S.b.ty+(Math.random()-.3)*S.b.hh*1.5,0);v.applyQuaternion(cam4.quaternion);stSpark(v,SUNPAL[i%5][0],.5+Math.random()*.6,800,i*55)}}
 
@@ -3577,16 +3591,20 @@ function stLand(p){p.done=true;p.sq=stT;if(p.hole){p.an.remove(p.hole);p.hole=nu
 function stAim(a){if(!S)return;if(a!=null&&(S.g[a]||!stFree()||stCpu[S.turn]))a=null;if(S.aim===a)return;const T=S.b.tiles,set=(i,c)=>{T[i].material.color.copy(stCol(c))};if(S.aim!=null)set(S.aim,T[S.aim].userData.c);S.aim=a;if(S.gh){S.root.remove(S.gh);S.gh=null}
  if(a!=null){set(a,'#ff70b8');const an=stAnchor(a),gr=stGh[S.turn]||(stGh[S.turn]=makePiece(S.turn,true));paint(gr);an.add(gr);an.grp=gr;an.type=S.turn;S.root.add(an);S.gh=an}}
 const _sm=new THREE.Matrix4(),_sF=new THREE.Vector3(),_sU=new THREE.Vector3(),_sX=new THREE.Vector3();
-function stSunStep(s,now,d){const R=s.root,b=S.b,mid=new THREE.Vector3(0,b.globe?0:.4,0),toC=_sF.copy(cam4.position).sub(R.position).normalize().clone(),up=_sU.set(0,1,0).applyQuaternion(cam4.quaternion).clone(),W=v=>S.root.localToWorld(v.clone());let sc=1,F=toC.clone();if(!s.to)return;
- const trail=()=>{if(Math.random()<.7)stSpark(R.position.clone().add(new THREE.Vector3((Math.random()-.5)*1.3,(Math.random()-.5)*1.3,(Math.random()-.5)*1.3)),SUNPAL[0][Math.random()*2|0],.35+Math.random()*.35,650)};
- if(s.bye!=null){let k=s.bye;const o=s.p0.clone().sub(mid),r0=Math.hypot(o.x,o.z),a0=Math.atan2(o.z,o.x),rr=b.globe?3.9:4.6;let P=s.p0.clone();
-  if(s.orb){const q=Math.min(1,k/.62),e=q<.5?2*q*q:1-2*(1-q)**2,a=a0+s.od*PI*2*e,r=r0+(rr-r0)*Math.min(1,q*3);P.set(mid.x+Math.cos(a)*r,s.p0.y+.4*Math.sin(q*PI*2),mid.z+Math.sin(a)*r);k=clp((k-.62)/.38,0,1);sc=1-.25*Math.min(1,q*2)}
-  const e=k*k*(1.6-.6*k);P.addScaledVector(up,13*e).addScaledVector(_sX.set(1,0,0).applyQuaternion(cam4.quaternion),(s.od||1)*3.5*e);sc*=1-.6*k;R.position.copy(P);trail()}
- else{const k=s.mv,e=k<.5?2*k*k:1-2*(1-k)**2,B=W(s.to.pos);
-  if(s.from){/* over to the next line: a hop out and around, not through anybody */const A=W(s.from.pos),a=A.clone().sub(mid),q=B.clone().sub(mid),l=a.length()+(q.length()-a.length())*e+Math.sin(e*PI)*1.1;R.position.copy(a.lerp(q,e));if(R.position.lengthSq()<.2)R.position.copy(up);R.position.setLength(l).add(mid);if(k>0&&k<1)trail()}
-  else{const A=_sX.set(.9,1.25,.6).unproject(cam4).sub(cam4.position).normalize().multiplyScalar(d*.8).add(cam4.position);R.position.copy(A).lerp(B,eo(k));sc=eob(Math.min(1,k*1.4))||.001;if(k>0&&k<1)trail()}
-  const D=W(s.to.pos.clone().add(s.to.d)).sub(B).normalize();F.lerp(D.addScaledVector(toC,1).normalize(),Math.min(1,s.fire*1.3)).normalize()}
- _sX.copy(up).cross(F).normalize();_sm.makeBasis(_sX,F.clone().cross(_sX),F);R.quaternion.setFromRotationMatrix(_sm);R.scale.setScalar(Math.max(.001,SUNR*sc/2.24*(1+.03*Math.sin(now/80))));
+function stSunStep(s,now,d){const R=s.root,b=S.b,mid=new THREE.Vector3(0,b.globe?0:.4,0),up=_sU.set(0,1,0).applyQuaternion(cam4.quaternion).clone(),side=_sX.set(1,0,0).applyQuaternion(cam4.quaternion).clone(),W=v=>S.root.localToWorld(v.clone());let sc=1;if(!s.loc)return;const was=R.position.clone();
+ if(s.bye!=null){let k=s.bye;const T=s.bT,o=s.p0.clone().sub(mid),r0=Math.hypot(o.x,o.z),a0=Math.atan2(o.z,o.x),rr=b.globe?3.9:4.6;let P=s.p0.clone();
+  if(s.orb){const q=Math.min(1,k/.6),e=q*(.55+.45*q),a=a0+s.od*PI*2*e,r=r0+(rr-r0)*Math.min(1,q*3);P.set(mid.x+Math.cos(a)*r,s.p0.y+.4*Math.sin(q*PI*2),mid.z+Math.sin(a)*r);k=clp((k-.6)/.4,0,1);sc=1-.25*Math.min(1,q*2)}
+  else P.addScaledVector(s.v0,T*(k-k*k*.5));/* pulls up out of the run */
+  const e=k*k*(1.6-.6*k);P.addScaledVector(up,13*e).addScaledVector(side,(s.orb?s.od:Math.sign(s.v0.dot(side))||1)*3*e);sc*=1-.6*k;R.position.copy(P)}
+ else R.position.copy(W(s.loc));
+ if(Math.random()<.75)stSpark(R.position.clone().add(new THREE.Vector3((Math.random()-.5)*1.3,(Math.random()-.5)*1.3,(Math.random()-.5)*1.3)),SUNPAL[0][Math.random()*2|0],.35+Math.random()*.35,650);
+ /* the face: towards you, tipped down at the ground while it fires, leaning into its turns like a plane */
+ const toC=cam4.position.clone().sub(R.position).normalize(),F=toC.clone(),on=s.ray.on,gp=s.gnd&&W(s.gnd);if(gp&&s.bye==null)F.lerp(gp.clone().sub(R.position).normalize().addScaledVector(toC,1.15).normalize(),Math.min(1,s.fire*1.2)).normalize();
+ const vx=s.fx?(R.position.clone().sub(was)).dot(side)/Math.max(.008,(stT-s.fx)/1000||.016):0;s.fx=stT;s.roll=(s.roll||0)+(clp(-vx*.055,-.45,.45)-(s.roll||0))*.12;
+ _sX.copy(up).cross(F).normalize();_sm.makeBasis(_sX,F.clone().cross(_sX),F);R.quaternion.setFromRotationMatrix(_sm);R.rotateZ(s.roll);R.scale.setScalar(Math.max(.001,SUNR*sc/2.24*(1+.03*Math.sin(now/80))));R.updateMatrixWorld(true);
+ const ry=s.ray;ry.g.visible=on>0&&!!gp;if(ry.g.visible){const m=R.localToWorld(new THREE.Vector3(0,-.42,1.9)),D=gp.clone().sub(m),l=D.length(),w=on*(1+.12*Math.sin(now/22)),n=b.globe?gp.clone().normalize():_sY;
+  ry.bar.position.copy(m);ry.bar.quaternion.setFromUnitVectors(_sY,D.normalize());ry.bar.scale.set(w,l*Math.min(1,on*1.5),w);ry.hot.position.copy(gp);ry.hot.quaternion.setFromUnitVectors(_sY,n);ry.hot.scale.setScalar(Math.max(.01,on*(1+.18*Math.sin(now/28))));kickCam(.035);
+  if(Math.random()<.8)stSpark(gp.clone().addScaledVector(n,.15).add(new THREE.Vector3((Math.random()-.5)*.9,Math.random()*.6,(Math.random()-.5)*.9)),Math.random()<.5?0xffc21a:0xff8a1a,.3+Math.random()*.35,420);if(b.brush&&!b.globe)b.brush(gp.x,gp.z)}
  const f=s.fire,w=s.wink&&stT>s.wink&&stT<s.wink+230?.12:1;s.ew=1+.35*f;s.eh=[(1+.35*f)*w,(1+.35*f)*w];s.m=1+1.3*f+(f>.9?.2*Math.sin(now/40):0);s.sm=!!s.smile;sunFace(s);s.st.forEach((m,i)=>sunStar(s.eyes[i],m,Math.min(1,f*1.6),(i?1:-1)*now/110,.95));s.wire.rotation.y=now/900;s.wire.rotation.x=now/1500}
 function stStep(rn){const dt0=Math.min(.05,Math.max(0,(rn-stLast)/1000));stLast=rn;if(!S)return;const frz=rn<FE.hit,dt=frz?0:dt0,now=rn;stT+=dt*1000;FE.zoom=0;
  for(let i=0;i<stFx.length;i++){const f=stFx[i],k=(stT-f.t0)/f.d;if(k>=1){stFx.splice(i--,1);if(f.upd)f.upd(1);f.kill&&f.kill();if(!S)return}else if(k>=0&&f.upd)f.upd(k)}
@@ -3601,7 +3619,7 @@ function stStep(rn){const dt0=Math.min(.05,Math.max(0,(rn-stLast)/1000));stLast=
  if(b.sway){S.pieces.forEach(p=>{if(!p.done||p.mv||p.off)return;if(b.land(p.a)){b.touch(p.a,p.party||p.cheer!=null?.3:.16);return}if(p.wt==null)p.wt=stT+Math.random()*1200;if(stT>p.wt){p.wt=stT+(p.party||p.cheer!=null?420:1100)+Math.random()*900;if(p.an.visible)b.touch(p.a,.2)}});b.sway(dt,stT/1000,b.cols?eob(clp((age-650)/380,0,1)):1,S.az)}
  stArms(now,dt);
  if(S.recol&&!S.busy&&S.pieces.every(p=>p.done&&!p.mv))stRecolor();
- if(S.sun)stSunStep(S.sun,now,d);
+ if(S.old&&S.old.bye<1)stSunStep(S.old,now,d);if(S.sun)stSunStep(S.sun,now,d);
  if(stCpu[S.turn]&&!S.ai&&stFree()){S.ai=true;const s=S;stAfter(420,()=>{if(S!==s)return;s.ai=false;if(!stCpu[s.turn]||!stFree())return;const pu=stCanPush()?stPickPush():null;if(pu){if(b.globe&&!stPt.dn)stLook(pu.a);stPush(S.pieces.find(p=>p.a===pu.a),pu.d);return}const a=stPick();if(a>=0){if(b.globe&&!stPt.dn)stLook(a);stPlace(a)}})}
  {const q=(now%4300)<140||S.boop>stT?1:0;if(q!==bfBl){bfBl=q;bfEyes()}}
  dmFrame(dt);
@@ -3641,7 +3659,7 @@ function stMenu(){SX.clunk();buzz(10);setTimeout(()=>{if(S)stMenuOn()},90)}
 function stMenuOn(){openMenu();$n('mnu').classList.add('stg');$n('mnO').textContent='Stages';$n('mnR').textContent='New match'}
 /* same match, new colours (dark mode switched on a stage) */
 function stRecolor(){const o=S,n=stBuild(o.D);['turn','pts','ch','mvd','yaw','tilt','az','el','zoom','first','over'].forEach(k=>n[k]=o[k]);n.t0=o.t0;const L=o.pieces.map(p=>[p.a,p.type,p.party]);stClearFx();stDrop(o);S=n;g=S.g;pieces=S.pieces;L.forEach(([a,t,w])=>{stPut(a,t,true).party=w});stHot();stPad()}
-function stLeave(){stClearFx();if(S.sun)S4.remove(S.sun.root);stDrop(S);S=null;g=[];pieces=[];$n('styE').classList.remove('on');sty.className='on'}
+function stLeave(){stClearFx();if(S.sun)stSunOff(S.sun);stDrop(S);S=null;g=[];pieces=[];$n('styE').classList.remove('on');sty.className='on'}
 /* back to the tower, which has been standing still the whole time */
 function stClose(){if(S)stLeave();g=stHeld.g;pieces=stHeld.pieces;stHeld=null;vOff+=_pn()-stIn;lastT=_pn();FE.hit=0;FE.amp=0;stOn=false;sty.className='';applyTh()}
 $n('styX').onclick=stClose;$n('styB').onclick=$n('styQ').onclick=stLeave;$n('styR').onclick=()=>stMatch(0);$n('styA').onclick=()=>stMatch(S.first^1);
